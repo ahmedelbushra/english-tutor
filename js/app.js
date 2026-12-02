@@ -1,7 +1,8 @@
 // App shell: hash router + top bar.
 import { h, $ } from './util.js';
 import { homeworkView, practiceView } from './student/player.js';
-import { loadAll } from './content.js';
+import { loadAll, loadCourses } from './content.js';
+import { preloadSpeech } from './tts.js';
 
 const app = $('#app');
 const topbar = $('#topbar');
@@ -37,7 +38,7 @@ async function route() {
     if (a === 't') {
       bar('tutor');
       if (!b) return (await import('./teacher/home.js')).homeView(app);
-      if (b === 's' && c) return (await import('./teacher/student.js')).studentView(app, c);
+      if (b === 's' && c) return (await import('./teacher/student.js')).studentView(app, c, d);
       if (b === 'library') return (await import('./teacher/library.js')).libraryView(app, c && decodeURIComponent(c));
       if (b === 'teach' && c) return (await import('./teacher/teach.js')).teachView(app, decodeURIComponent(c), d);
       if (b === 'review' && c) return (await import('./teacher/review.js')).reviewView(app, decodeURIComponent(c), d);
@@ -55,17 +56,26 @@ async function route() {
 }
 
 async function landing() {
-  const units = await loadAll();
+  const courses = await loadCourses();
+  const all = await Promise.all(courses.map((c) => loadAll(c.id)));
+  const units = all[0];
   app.replaceChildren(h('div', { class: 'page' },
     h('div', { class: 'hero' },
       h('div', { class: 'planet-row' }, units.slice(1, 6).map((u) => h('span', { class: 'planet sm', style: { '--unit': u.color } }, u.emoji))),
       h('h1', { class: 'display' }, 'Explore your English galaxy'),
       h('p', { class: 'sub' }, 'Pick a planet to practise. Homework from your teacher opens with its own link.')),
-    h('div', { class: 'grid' }, units.map((u) => h('a', { class: 'card unit-card', href: `#/practice/${encodeURIComponent(u.id)}`, style: { '--unit': u.color } },
-      h('div', { class: 'row between' }, h('span', { class: 'num' }, u.unit === 0 ? 'Start' : u.unit === 9 ? 'Review' : `Unit ${u.unit}`), h('span', { class: 'planet sm' }, u.emoji)),
-      h('h3', null, u.title), h('span', { class: 'muted small' }, u.bigQuestion)))),
+    courses.map((c, ci) => [
+      h('div', { class: 'section-title' }, h('h2', null, `${c.emoji} ${c.title}`), h('span', { class: 'muted small' }, c.level)),
+      h('div', { class: 'grid' }, all[ci].map((u) => h('a', { class: 'card unit-card', href: `#/practice/${encodeURIComponent(u.id)}`, style: { '--unit': u.color } },
+        h('div', { class: 'row between' }, h('span', { class: 'num' }, u.unit === 0 ? 'Start' : u.unit === 9 ? 'Review' : `Unit ${u.unit}`), h('span', { class: 'planet sm' }, u.emoji)),
+        h('h3', null, u.title), u.young ? h('span', { class: 'y-ar small', dir: 'rtl', lang: 'ar' }, u.titleAr) : h('span', { class: 'muted small' }, u.bigQuestion))))]),
     h('p', { class: 'center small', style: { marginTop: '40px' } }, h('a', { href: '#/t', class: 'muted' }, 'Tutor studio →'))));
 }
 
 window.addEventListener('hashchange', route);
 route();
+preloadSpeech();
+// offline + fast repeat visits (https or localhost only)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

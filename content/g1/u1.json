@@ -1,0 +1,95 @@
+{
+  "id": "u1", "unit": 1,
+  "title": "My Friends", "titleAr": "أصدقائي",
+  "emoji": "👋", "color": "#e8590c",
+  "summary": "Greetings, saying your name, asking how someone is, ten colors, and the big letters A to Z.",
+  "goals": [
+    "I can say hello and my name.",
+    "I can ask \"How are you?\"",
+    "I can say good-bye.",
+    "I can say the names of five colors.",
+    "I can say the big letters A to Z."
+  ],
+  "goalsAr": [
+    "أستطيع أن أقول مرحبًا واسمي.",
+    "أستطيع أن أسأل \"كيف حالك؟\"",
+    "أستطيع أن أقول مع السلامة.",
+    "أستطيع أن أقول أسماء خمسة ألوان.",
+    "أستطيع أن أقول الحروف الكبيرة من A إلى Z."
+  ],
+
+  "words": [
+    { "word": "red", "emoji": "🔴", "cat": "Colors", "ar": "أحمر" },
+    { "word": "orange", "emoji": "🟠", "cat": "Colors", "ar": "برتقالي" },
+    { "word": "yellow", "emoji": "🟡", "cat": "Colors", "ar": "أصفر" },
+    { "word": "green", "emoji": "🟢", "cat": "Colors", "ar": "أخضر" },
+    { "word": "blue", "emoji": "🔵", "cat": "Colors", "ar": "أزرق" },
+    { "word": "purple", "emoji": "🟣", "cat": "Colors", "ar": "بنفسجي" },
+    { "word": "pink", "emoji": "🩷", "cat": "Colors", "ar": "وردي" },
+    { "word": "white", "emoji": "⚪", "cat": "Colors", "ar": "أبيض" },
+    { "word": "black", "emoji": "⚫", "cat": "Colors", "ar": "أسود" },
+    { "word": "brown", "emoji": "🟤", "cat": "Colors", "ar": "بني" },
+    { "word": "Hello.", "emoji": "👋", "cat": "Greetings", "ar": "مرحبًا." },
+    { "word": "Hi.", "emoji": "🙋", "cat": "Greetings", "ar": "أهلًا." },
+    { "word": "Good-bye.", "emoji": "🚶", "cat": "Greetings", "ar": "مع السلامة." },
+    { "word": "I'm fine.", "emoji": "😊", "cat": "Greetings", "ar": "أنا بخير." }
+  ],
+
+  "phrases": [
+    { "q": "Hello.", "a": "Hi.", "emoji": "👋", "ar": "مرحبًا. أهلًا." },
+    { "q": "What's your name?", "a": "My name's Labeeb.", "emoji": "👦", "ar": "ما اسمك؟ اسمي لبيب." },
+    { "q": "Hi. What's your name?", "a": "My name's Labeeba.", "emoji": "👧", "ar": "أهلًا. ما اسمك؟ اسمي لبيبة." },
+    { "q": "How are you?", "a": "I'm fine, thank you. And you?", "emoji": "😊", "ar": "كيف حالك؟ أنا بخير، شكرًا لك. وأنت؟" },
+    { "q": "Good-bye.", "a": "See you again.", "emoji": "🚶", "ar": "مع السلامة. أراك مرة أخرى." },
+    { "q": "What's this color?", "a": "It's red.", "emoji": "🔴", "ar": "ما هذا اللون؟ إنه أحمر." }
+  ],
+
+  "letterMode": "upper",
+  "letters": [
+    { "upper": "A", "lower": "a", "word": "apple", "emoji": "🍎", "ar": "تفاحة" },
+    { "upper": "B", "lower": "b", "word": "bear", "emoji": "🐻", "ar": "دب" },
+    { "upper": "C", "lower": "c", "word": "cow", "emoji": "🐄", "ar": "بقرة" },
+    { "upper": "D", "lower": "d", "word": "duck", "emoji": "🦆", "ar": "بطة" },
+    { "upper": "E", "lower": "e", "word": "egg", "emoji": "🥚", "ar": "بيضة" },
+    { "upper": "F", "lower": "f", "word": "fish", "emoji": "🐟", "ar": "سمكة" },
+    { "upper": "G", "lower": "g", "word": "goat", "emoji": "🐐", "ar": "ماعز" },
+    { "upper": "H", "lower": "h", "word": "hat", "emoji": "🎩", "ar": "قبعة" },
+    { "upper": "I", "lower": "i", "word": "ink", "emoji": "🖋️", "ar": "حبر" },
+    { "upper": "J", "lower": "j", "word": "jet", "emoji": "✈️", "ar": "طائرة نفاثة" },
+    { "upper": "K", "lower": "k", "word": "kiwi", "emoji": "🥝", "ar": "كيوي" },
+    { "upper": "L", "lower": "l", "word": "lion", "emoji": "🦁", "ar": "أسد" },
+    { "upper": "M", "lower": "m", "word": "monkey", "emoji": "🐒", "ar": "قرد" },
+    { "upper": "N", "lower": "n", "word": "nest", "emoji": "🪺", "ar": "عش" },
+    { "upper": "O", "lower": "o", "word": "octopus", "emoji": "🐙", "ar": "أخطبوط" },
+    { "upper": "P", "lower": "p", "word": "pen", "emoji": "🖊️", "ar": "قلم حبر" },
+    { "upper": "Q", "lower": "q", "word": "quilt", "emoji": "🛏️", "ar": "لحاف" },
+    { "upper": "R", "lower": "r", "word": "rabbit", "emoji": "🐇", "ar": "أرنب" },
+    { "upper": "S", "lower": "s", "word": "sun", "emoji": "☀️", "ar": "شمس" },
+    { "upper": "T", "lower": "t", "word": "tiger", "emoji": "🐯", "ar": "نمر" },
+    { "upper": "U", "lower": "u", "word": "umbrella", "emoji": "☂️", "ar": "مظلة" },
+    { "upper": "V", "lower": "v", "word": "vase", "emoji": "🏺", "ar": "مزهرية" },
+    { "upper": "W", "lower": "w", "word": "wolf", "emoji": "🐺", "ar": "ذئب" },
+    { "upper": "X", "lower": "x", "word": "x-ray", "emoji": "🩻", "ar": "صورة أشعة" },
+    { "upper": "Y", "lower": "y", "word": "yo-yo", "emoji": "🪀", "ar": "يويو" },
+    { "upper": "Z", "lower": "z", "word": "zebra", "emoji": "🦓", "ar": "حمار وحشي" }
+  ],
+
+  "chant": {
+    "title": "Hello, My Friend",
+    "lines": [
+      "Hello, hello, my friend!",
+      "How are you today?",
+      "I'm fine, I'm fine,",
+      "Thank you. Let's play!",
+      "Good-bye, good-bye, my friend.",
+      "See you again!"
+    ]
+  },
+
+  "teacherTips": [
+    "Start every lesson with \"Hello! How are you?\" and wave. End with \"Good-bye. See you again.\"",
+    "Play a color hunt: \"Touch something yellow!\" The child finds it in the room.",
+    "Help the child make a name card: \"My name's ...\" with a drawing.",
+    "Sing the big letters A to Z slowly and point to each one."
+  ]
+}

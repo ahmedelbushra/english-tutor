@@ -7,6 +7,7 @@
 import { h, check, first, shuffle, rng, hashStr, norm } from './util.js';
 import { speak, canListen, listen, speechMatch } from './tts.js';
 import { kindLabel } from './content.js';
+import { YOUNG } from './young.js';
 
 export function sayBtn(text, label = 'Listen') {
   return h('button', { class: 'say', type: 'button', title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); speak(typeof text === 'function' ? text() : text); } }, '🔊');
@@ -388,7 +389,7 @@ function writing(step, ctx) {
   };
 }
 
-export const RENDERERS = { mc, vmc, fix, gap, order, transform, flash, match, sort, spell, reading, speak: speakStep, writing };
+export const RENDERERS = { mc, vmc, fix, gap, order, transform, flash, match, sort, spell, reading, speak: speakStep, writing, ...YOUNG };
 export function render(step, ctx) {
   const fn = RENDERERS[step.kind];
   if (!fn) return { el: h('div', { class: 'step' }, 'Unknown exercise'), ready: () => true, check: () => ({ score: null }) };

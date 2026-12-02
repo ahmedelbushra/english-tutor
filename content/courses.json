@@ -3,10 +3,22 @@
     "id": "tg3",
     "title": "Top Goal 3",
     "level": "Grade 6",
+    "type": "standard",
     "emoji": "🚀",
     "color": "#6c5ce7",
     "dir": "content/g6",
     "units": ["u0", "u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8", "u9"],
     "about": "Grade 6 English (Saudi MoE). Vocabulary, grammar, reading and writing for every unit."
+  },
+  {
+    "id": "wc1",
+    "title": "We Can! 1",
+    "level": "Grade 1",
+    "type": "young",
+    "emoji": "🎈",
+    "color": "#f76707",
+    "dir": "content/g1",
+    "units": ["u0", "u1", "u2", "u3", "u4", "u5"],
+    "about": "Grade 1 English (Saudi MoE), Part 1. Picture words, Talk Time phrases, the alphabet and letter sounds A–J, all with audio."
   }
 ]

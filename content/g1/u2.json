@@ -1,0 +1,102 @@
+{
+  "id": "u2", "unit": 2,
+  "title": "My Body", "titleAr": "جسمي",
+  "emoji": "🙌", "color": "#2b8a3e",
+  "summary": "Body actions (close/open your eyes, raise/clap your hands), body parts, classroom instructions, and the small letters a to z.",
+  "goals": [
+    "I can listen to the teacher and do the body actions.",
+    "I can say \"Close your eyes.\" and \"Open your eyes.\"",
+    "I can name eight body parts.",
+    "I can do three classroom actions.",
+    "I can say the small letters a to z."
+  ],
+  "goalsAr": [
+    "أستطيع أن أستمع إلى المعلّم وأؤدّي حركات الجسم.",
+    "أستطيع أن أقول \"أغمض عينيك.\" و\"افتح عينيك.\"",
+    "أستطيع أن أسمّي ثمانية أجزاء من الجسم.",
+    "أستطيع أن أؤدّي ثلاث حركات صفّية.",
+    "أستطيع أن أقول الحروف الصغيرة من a إلى z."
+  ],
+
+  "words": [
+    { "word": "head", "emoji": "👦", "cat": "Body", "ar": "رأس" },
+    { "word": "shoulders", "emoji": "🤷", "cat": "Body", "ar": "كتفان" },
+    { "word": "knees", "emoji": "🦵", "cat": "Body", "ar": "ركبتان" },
+    { "word": "toes", "emoji": "🦶", "cat": "Body", "ar": "أصابع القدمين" },
+    { "word": "eyes", "emoji": "👀", "cat": "Body", "ar": "عينان" },
+    { "word": "ears", "emoji": "👂", "cat": "Body", "ar": "أذنان" },
+    { "word": "mouth", "emoji": "👄", "cat": "Body", "ar": "فم" },
+    { "word": "nose", "emoji": "👃", "cat": "Body", "ar": "أنف" },
+    { "word": "hands", "emoji": "✋", "cat": "Body", "ar": "يدان" },
+    { "word": "Close your eyes.", "emoji": "😌", "cat": "Actions", "ar": "أغمض عينيك." },
+    { "word": "Open your eyes.", "emoji": "😳", "cat": "Actions", "ar": "افتح عينيك." },
+    { "word": "Raise your hands.", "emoji": "🙌", "cat": "Actions", "ar": "ارفع يديك." },
+    { "word": "Clap your hands.", "emoji": "👏", "cat": "Actions", "ar": "صفّق بيديك." },
+    { "word": "Please stand up.", "emoji": "🧍", "cat": "Classroom actions", "ar": "من فضلك قف." },
+    { "word": "Please come to the front.", "emoji": "🧑‍🏫", "cat": "Classroom actions", "ar": "من فضلك تعال إلى الأمام." },
+    { "word": "Please make a line.", "emoji": "🚶", "cat": "Classroom actions", "ar": "من فضلكم قفوا في صف." },
+    { "word": "Please make a circle.", "emoji": "⭕", "cat": "Classroom actions", "ar": "من فضلكم كوّنوا دائرة." },
+    { "word": "Please go back to your seat.", "emoji": "🔙", "cat": "Classroom actions", "ar": "من فضلك ارجع إلى مقعدك." },
+    { "word": "Please sit down.", "emoji": "🪑", "cat": "Classroom actions", "ar": "من فضلك اجلس." }
+  ],
+
+  "phrases": [
+    { "q": "Close your eyes!", "a": "Okay!", "emoji": "😌", "ar": "أغمض عينيك! حسنًا!" },
+    { "q": "Open your eyes!", "a": "Okay!", "emoji": "😳", "ar": "افتح عينيك! حسنًا!" },
+    { "q": "Raise your hands!", "a": "Okay!", "emoji": "🙌", "ar": "ارفع يديك! حسنًا!" },
+    { "q": "Clap your hands!", "a": "Okay!", "emoji": "👏", "ar": "صفّق بيديك! حسنًا!" },
+    { "q": "Touch your nose.", "a": "Okay!", "emoji": "👃", "ar": "المس أنفك. حسنًا!" },
+    { "q": "Please stand up.", "a": "Okay!", "emoji": "🧍", "ar": "من فضلك قف. حسنًا!" },
+    { "q": "Wash your hands.", "a": "Okay!", "emoji": "🧼", "ar": "اغسل يديك. حسنًا!" }
+  ],
+
+  "letterMode": "lower",
+  "letters": [
+    { "upper": "A", "lower": "a", "word": "apple", "emoji": "🍎", "ar": "تفاحة" },
+    { "upper": "B", "lower": "b", "word": "bear", "emoji": "🐻", "ar": "دب" },
+    { "upper": "C", "lower": "c", "word": "cow", "emoji": "🐄", "ar": "بقرة" },
+    { "upper": "D", "lower": "d", "word": "duck", "emoji": "🦆", "ar": "بطة" },
+    { "upper": "E", "lower": "e", "word": "egg", "emoji": "🥚", "ar": "بيضة" },
+    { "upper": "F", "lower": "f", "word": "fish", "emoji": "🐟", "ar": "سمكة" },
+    { "upper": "G", "lower": "g", "word": "goat", "emoji": "🐐", "ar": "ماعز" },
+    { "upper": "H", "lower": "h", "word": "hat", "emoji": "🎩", "ar": "قبعة" },
+    { "upper": "I", "lower": "i", "word": "ink", "emoji": "🖋️", "ar": "حبر" },
+    { "upper": "J", "lower": "j", "word": "jet", "emoji": "✈️", "ar": "طائرة نفاثة" },
+    { "upper": "K", "lower": "k", "word": "kiwi", "emoji": "🥝", "ar": "كيوي" },
+    { "upper": "L", "lower": "l", "word": "lion", "emoji": "🦁", "ar": "أسد" },
+    { "upper": "M", "lower": "m", "word": "monkey", "emoji": "🐒", "ar": "قرد" },
+    { "upper": "N", "lower": "n", "word": "nest", "emoji": "🪺", "ar": "عش" },
+    { "upper": "O", "lower": "o", "word": "octopus", "emoji": "🐙", "ar": "أخطبوط" },
+    { "upper": "P", "lower": "p", "word": "pen", "emoji": "🖊️", "ar": "قلم حبر" },
+    { "upper": "Q", "lower": "q", "word": "quilt", "emoji": "🛏️", "ar": "لحاف" },
+    { "upper": "R", "lower": "r", "word": "rabbit", "emoji": "🐇", "ar": "أرنب" },
+    { "upper": "S", "lower": "s", "word": "sun", "emoji": "☀️", "ar": "شمس" },
+    { "upper": "T", "lower": "t", "word": "tiger", "emoji": "🐯", "ar": "نمر" },
+    { "upper": "U", "lower": "u", "word": "umbrella", "emoji": "☂️", "ar": "مظلة" },
+    { "upper": "V", "lower": "v", "word": "vase", "emoji": "🏺", "ar": "مزهرية" },
+    { "upper": "W", "lower": "w", "word": "wolf", "emoji": "🐺", "ar": "ذئب" },
+    { "upper": "X", "lower": "x", "word": "x-ray", "emoji": "🩻", "ar": "صورة أشعة" },
+    { "upper": "Y", "lower": "y", "word": "yo-yo", "emoji": "🪀", "ar": "يويو" },
+    { "upper": "Z", "lower": "z", "word": "zebra", "emoji": "🦓", "ar": "حمار وحشي" }
+  ],
+
+  "chant": {
+    "title": "Head, Shoulders, Knees, and Toes",
+    "lines": [
+      "Head, shoulders, knees, and toes,",
+      "Knees and toes.",
+      "Head, shoulders, knees, and toes,",
+      "Knees and toes.",
+      "Eyes and ears and mouth and nose.",
+      "Head, shoulders, knees, and toes,",
+      "Knees and toes."
+    ]
+  },
+
+  "teacherTips": [
+    "Touch each body part as you chant, first slowly, then faster.",
+    "Play \"The Teacher Says\": \"Touch your nose!\" Then let the child be the teacher.",
+    "Give classroom instructions with \"Please ...\" and the child answers \"Okay!\" and does it.",
+    "Show short letters (a, c, e), tall letters (b, d, h) and tail letters (g, j, y)."
+  ]
+}

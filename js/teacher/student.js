@@ -1,14 +1,17 @@
 // One student's page: progress orbit, skills, homework history, lesson notes.
 import { h, fmtDate, toast } from '../util.js';
 import { loadAll, loadCourses } from '../content.js';
+import { computeReport, reportCard, parentModal, printView } from './report.js';
 import { getStudent, saveStudent, newStudent, addNote, resultsFor, homeworksFor, mastery, SKILLS, AVATARS, hwStatus, statusBadge } from '../students.js';
 
-export async function studentView(root, id) {
+export async function studentView(root, id, sub) {
   const st = getStudent(id);
   if (!st) return root.replaceChildren(h('div', { class: 'page narrow' }, h('div', { class: 'card empty' }, h('span', { class: 'big-emoji' }, '🔭'), h('p', null, 'This student isn’t in your studio on this device.'), h('a', { class: 'btn', href: '#/t' }, 'Back to studio'))));
   const units = (await loadAll(st.course)).filter(Boolean);
   const res = resultsFor(id);
   const m = mastery(res);
+  const rep = computeReport(st, res, units);
+  if (sub === 'print') return printView(root, st, rep);
   const hws = homeworksFor(id);
   const unitById = Object.fromEntries(units.map((u) => [u.id, u]));
   const next = units.find((u) => !m.unit[u.id] && u.unit > 0) || units.find((u) => (m.unit[u.id]?.pct ?? 1) < 0.75) || units[1];
@@ -61,15 +64,7 @@ export async function studentView(root, id) {
             : h('div', { class: 'empty' }, 'No homework yet. ', h('a', { href: `#/t/build//${st.id}` }, 'Make the first one')))),
 
       h('div', { class: 'stack' },
-        h('div', { class: 'card' }, h('h3', null, 'Skills'),
-          SKILLS.map(([k, label, icon]) => {
-            const x = m.skill[k];
-            const p = x.pct == null ? null : Math.round(x.pct * 100);
-            return h('div', { class: 'skill' }, h('span', null, icon),
-              h('div', null, h('div', { class: 'nm' }, label), h('div', { class: 'bar' + (p == null ? '' : p < 50 ? ' bad' : p < 75 ? ' mid' : '') }, h('i', { style: { width: `${p ?? 0}%` } }))),
-              h('span', { class: p == null ? 'muted small' : `pct ${p >= 75 ? 'hi' : p >= 50 ? 'mid' : 'lo'}` }, p == null ? '–' : `${p}%`));
-          }),
-          weakest(m) ? h('div', { class: 'notice info small', style: { marginTop: '12px' } }, '💡 Focus next: ', h('b', null, weakest(m))) : null),
+        reportCard(st, rep, () => parentModal(st, rep)),
         h('div', { class: 'card stack' }, h('h3', null, 'Lesson notes'),
           noteIn, h('div', { class: 'row' }, noteUnit, h('button', { class: 'btn primary small', onclick: () => { if (!noteIn.value.trim()) return; addNote(st.id, noteIn.value, noteUnit.value); toast('Note saved', 'good'); studentView(root, id); } }, 'Save note')),
           (st.notes || []).length ? h('div', { class: 'stack' }, st.notes.slice(0, 20).map((n) => h('div', { class: 'note' },

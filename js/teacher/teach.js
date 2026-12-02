@@ -4,6 +4,7 @@ import { loadUnit } from '../content.js';
 import { speak, stopSpeaking } from '../tts.js';
 import { sayBtn } from '../exercises.js';
 import { getStudent, saveStudent, addNote } from '../students.js';
+import { buildYoungSlides } from './teach_young.js';
 
 export async function teachView(root, unitId, studentId) {
   const u = await loadUnit(unitId);
@@ -77,6 +78,7 @@ export function fullscreen() {
 
 // ---------------------------------------------------------------- slides
 function buildSlides(u, studentId) {
+  if (u.young) return buildYoungSlides(u, studentId, [{ name: 'Word wheel', render: () => wheelSlide(u) }]);
   const S = [];
   S.push({ name: 'Title', render: () => h('div', { class: 'center' },
     h('div', { class: 'huge' }, u.emoji),

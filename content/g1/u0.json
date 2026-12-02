@@ -1,0 +1,68 @@
+{
+  "id": "u0", "unit": 0,
+  "title": "Welcome to Class", "titleAr": "مرحبًا بك في الصف",
+  "emoji": "🏫", "color": "#1971c2",
+  "summary": "Classroom words and polite classroom language: welcome, bags away, pencils and books out, take a seat, thank you.",
+  "goals": [
+    "I can say \"Welcome!\" and \"Thank you.\"",
+    "I can answer \"You're welcome.\" and \"Okay.\"",
+    "I can do what my teacher says in class.",
+    "I can name five classroom things."
+  ],
+  "goalsAr": [
+    "أستطيع أن أقول \"أهلًا وسهلًا!\" و\"شكرًا لك.\"",
+    "أستطيع أن أردّ بـ\"عفوًا.\" و\"حسنًا.\"",
+    "أستطيع أن أنفّذ ما يقوله معلّمي في الصف.",
+    "أستطيع أن أسمّي خمسة أشياء في الصف."
+  ],
+
+  "words": [
+    { "word": "bag", "emoji": "🎒", "cat": "Classroom things", "ar": "حقيبة" },
+    { "word": "pencil", "emoji": "✏️", "cat": "Classroom things", "ar": "قلم رصاص" },
+    { "word": "book", "emoji": "📕", "cat": "Classroom things", "ar": "كتاب" },
+    { "word": "window", "emoji": "🪟", "cat": "Classroom things", "ar": "نافذة" },
+    { "word": "seat", "emoji": "🪑", "cat": "Classroom things", "ar": "مقعد" },
+    { "word": "Welcome!", "emoji": "🤗", "cat": "Polite words", "ar": "أهلًا وسهلًا!" },
+    { "word": "Thank you.", "emoji": "🙏", "cat": "Polite words", "ar": "شكرًا لك." },
+    { "word": "You're welcome.", "emoji": "😊", "cat": "Polite words", "ar": "عفوًا." },
+    { "word": "Okay.", "emoji": "👌", "cat": "Polite words", "ar": "حسنًا." }
+  ],
+
+  "phrases": [
+    { "q": "Welcome!", "a": "", "emoji": "🤗", "ar": "أهلًا وسهلًا!" },
+    { "q": "Put your bags away.", "a": "Okay.", "emoji": "🎒", "ar": "ضع حقيبتك جانبًا. حسنًا." },
+    { "q": "Take out your pencils.", "a": "Okay.", "emoji": "✏️", "ar": "أخرج أقلامك. حسنًا." },
+    { "q": "Take out your books.", "a": "Okay.", "emoji": "📕", "ar": "أخرج كتبك. حسنًا." },
+    { "q": "Please take a seat.", "a": "Okay.", "emoji": "🪑", "ar": "تفضّل اجلس. حسنًا." },
+    { "q": "Please open the window.", "a": "Okay.", "emoji": "🪟", "ar": "من فضلك افتح النافذة. حسنًا." },
+    { "q": "Thank you.", "a": "You're welcome.", "emoji": "🙏", "ar": "شكرًا لك. عفوًا." }
+  ],
+
+  "letterMode": "upper",
+  "letters": [
+    { "upper": "A", "lower": "a", "word": "apple", "emoji": "🍎", "ar": "تفاحة" },
+    { "upper": "B", "lower": "b", "word": "bear", "emoji": "🐻", "ar": "دب" },
+    { "upper": "C", "lower": "c", "word": "cow", "emoji": "🐄", "ar": "بقرة" },
+    { "upper": "D", "lower": "d", "word": "duck", "emoji": "🦆", "ar": "بطة" },
+    { "upper": "E", "lower": "e", "word": "egg", "emoji": "🥚", "ar": "بيضة" }
+  ],
+
+  "chant": {
+    "title": "Ready for Class",
+    "lines": [
+      "Welcome, welcome, everyone!",
+      "Bags away, bags away.",
+      "Pencils out, books out.",
+      "Please take a seat.",
+      "Open the window. Thank you!",
+      "You're welcome. Okay!"
+    ]
+  },
+
+  "teacherTips": [
+    "Act out each command and let the child copy you: bag away, pencil out, book out, sit down.",
+    "Swap roles: the child gives you a command and you answer \"Okay.\"",
+    "Use \"Thank you.\" and \"You're welcome.\" every lesson so they become a habit.",
+    "Hold up real classroom things (bag, pencil, book) and ask the child to name them."
+  ]
+}

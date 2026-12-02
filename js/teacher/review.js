@@ -6,6 +6,7 @@ import { packsFor, resolve, kindLabel } from '../content.js';
 import { speak, stopSpeaking } from '../tts.js';
 import { getResults, getHomeworks, getStudent } from '../students.js';
 import { fullscreen, practiceSlide, blanked, timerTool, starsTool, notesTool } from './teach.js';
+import { youngAnswer } from '../young.js';
 
 export async function reviewView(root, hwId, submissionId) {
   const all = getResults().filter((r) => r.homeworkId === hwId).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
@@ -165,8 +166,16 @@ function mistakeSlide(m, i, n, packs) {
           : h('div', { class: 'ex-list' }, [...new Set(ws.map((w) => w.cat))].map((c) => h('div', null, h('b', null, c, ':'), ws.filter((w) => w.cat === c).map((w) => w.word).join(', ')))));
         break;
       }
-      default:
-        body = [h('div', { class: 'big-q' }, kindLabel(step.kind)), theirs(d.g)];
+      default: {
+        if (step.unit.young) {
+          const pic = it.word?.emoji || it.letter?.emoji || it.phrase?.emoji || '⭐';
+          const sound = it.word?.word || (it.letter ? `${it.letter.upper} is for ${it.letter.word}.` : it.phrase?.q);
+          body = [h('div', { class: 'huge', style: { fontSize: 'clamp(3rem, 9vw, 6rem)' } }, pic),
+            h('div', { class: 'big-q' }, kindLabel(step.kind), ' ', sound ? h('button', { class: 'btn', onclick: () => speak(sound) }, '🔊') : null), theirs(d.g)];
+          show(correct(youngAnswer(step)));
+          if (sound) setTimeout(() => speak(sound), 300);
+        } else body = [h('div', { class: 'big-q' }, kindLabel(step.kind)), theirs(d.g)];
+      }
     }
   }
   if (d.rs != null) body.push(h('p', { class: 'small', style: { marginTop: '10px' } }, d.rs >= 1 ? '↺ Fixed it in the try-again round 👍' : '↺ Still wrong in the try-again round'));

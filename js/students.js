@@ -4,7 +4,12 @@ import { store, uid } from './util.js';
 export const AVATARS = ['🦊', '🐼', '🦁', '🐯', '🐨', '🐸', '🦉', '🐬', '🦄', '🐙', '🦋', '🐢', '🐧', '🦖', '🚀', '🌟', '⚡', '🌙'];
 export const SKILLS = [
   ['vocab', 'Vocabulary', '🔤'], ['grammar', 'Grammar', '🧩'], ['reading', 'Reading', '📖'], ['writing', 'Writing', '✍️'],
+  ['phonics', 'Letters & sounds', '🔠'], ['tracing', 'Letter writing', '✏️'], ['talk', 'Talk time', '💬'],
 ];
+const SKILL_SETS = { standard: ['vocab', 'grammar', 'reading', 'writing'], young: ['vocab', 'phonics', 'tracing', 'talk'] };
+/** The skills that make sense for a course type (Grade 6 vs Grade 1). */
+export const skillsFor = (type) => SKILLS.filter(([k]) => (SKILL_SETS[type] || SKILL_SETS.standard).includes(k));
+export const SKILL_AR = { vocab: 'المفردات', grammar: 'القواعد', reading: 'القراءة', writing: 'الكتابة', phonics: 'الحروف والأصوات', tracing: 'كتابة الحروف', talk: 'المحادثة' };
 
 // ---------- students ----------
 export const getStudents = () => store.get('students', []).filter((s) => !s.archived);
@@ -46,7 +51,10 @@ export const homeworksFor = (studentId) => getHomeworks().filter((h) => h.studen
 /** Which skill a ref belongs to (from the ref itself, no content needed). */
 export function skillOf(ref) {
   const part = ref.split('.')[1] || '';
-  if (/^v[fmtcs]$/.test(part)) return 'vocab';
+  if (/^v[fmtcs]$/.test(part) || ['lw', 'pw', 'fl', 'ct'].includes(part)) return 'vocab';
+  if (['lt', 'ln', 'ul'].includes(part)) return 'phonics';
+  if (part === 'tr') return 'tracing';
+  if (part === 'ph') return 'talk';
   if (/^r\d+$/.test(part)) return 'reading';
   if (part === 'sp') return 'speaking';
   if (part === 'wr') return 'writing';

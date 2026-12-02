@@ -20,6 +20,32 @@ homework and results. Each student gets interactive homework through a link you 
    any writing to mark on that student's page. Their progress orbit and skills update automatically.
    (If clicking doesn't open it, go to *Homework → Got a result in the chat?* and paste the message there.)
 
+## Grade 1 students (We Can! 1)
+
+Choose **We Can! 1** as the book when you add the student. Everything adapts:
+- **Teach** shows big picture slides: word cards (tap to hear, Arabic meaning), a *listen and point* game,
+  counting, the letter wall, Talk Time speech bubbles and the unit chant (lines light up as they play).
+- **Homework** uses picture-and-sound activities only, so no reading is needed: listen and tap,
+  first letter, which letter, big/small letter match, **trace the letter** with a finger, counting and
+  Talk Time answers. Every instruction is spoken and shown in English and Arabic, so a parent can help.
+
+## Understanding your student
+
+The student's page has an **Ability report**:
+- **Level** (Beginning → Developing → Secure → Excellent) and a bar for each skill
+  (Grade 6: vocabulary, grammar, reading, writing; Grade 1: words, letters & sounds, tracing, talk).
+- **Practise next / Strong at:** the exact grammar points, word groups or letters, and a click opens Teach on that unit.
+- **Trend** of recent homework scores and **habits** (homework done, average time, how much they fix on "try again").
+- **📄 Parent report:** a short message in **English or Arabic** to paste in the chat, or a printable page.
+- **🧭 Placement check** (in the homework builder): one mixed homework across all units for a new student,
+  which shows where to start.
+
+## The voice and offline use
+
+Words and sentences play a **recorded natural voice** (the same on every device). On a phone or computer,
+the browser can **install** the site as an app (*Add to Home screen* / *Install*), and pages the student has
+opened keep working even with a weak connection.
+
 ## Where your data lives
 
 Everything (students, notes, homework, results) is saved **privately in your browser** on the computer you
@@ -52,4 +78,4 @@ Sheet's Apps Script (Deploy → Web app → *Execute as: Me*, *Access: Anyone*).
 ## Adding more books later
 
 Each book is a *course*, listed in `content/courses.json`. Its units live in their own folder as unit packs
-(`docs/CONTENT_FORMAT.md`). A new book appears automatically in the Library and in the student form.
+(`docs/CONTENT_FORMAT.md`, or `docs/CONTENT_FORMAT_G1.md` for a young-learner book). A new book appears automatically in the Library and in the student form.

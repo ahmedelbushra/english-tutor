@@ -2,6 +2,7 @@
 import { h, clear, store, confetti, fmtTime, uid, decodeObj } from '../util.js';
 import { packsFor, resolve, isScored, loadUnit } from '../content.js';
 import { render } from '../exercises.js';
+import { youngAnswer } from '../young.js';
 import { submitResult, flushOutbox, settings } from '../api.js';
 import { encodeResult, decodeResult } from '../students.js';
 import { generate, PRESETS } from '../generator.js';
@@ -57,6 +58,7 @@ function welcome(root, cfg, steps) {
       h('div', { class: 'planet-row' }, units.map((u) => h('span', { class: 'planet sm', style: { '--unit': u.color } }, u.emoji))),
       h('p', { class: 'eyebrow' }, units.map((u) => u.label).join(' + ')),
       h('h1', { class: 'display' }, known ? `Hi ${known.split(' ')[0]}! 👋` : 'Ready for your mission?'),
+      unit.young ? h('p', { class: 'y-ar', dir: 'rtl', lang: 'ar' }, 'هيا نتعلم الإنجليزية! استمع إلى الكلمات واضغط على الصور. 🎧') : null,
       h('p', { class: 'lead' }, cfg.t || 'Homework'),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('span', { class: 'badge brand' }, `🧭 ${steps.length} tasks`), h('span', { class: 'badge' }, `⏱ about ${mins} min`),
@@ -71,7 +73,8 @@ function welcome(root, cfg, steps) {
 }
 
 function kindGroup(kind) {
-  return { flash: '🃏 Word cards', match: '🔤 Words', sort: '🔤 Words', vmc: '🔤 Words', spell: '🔤 Words', reading: '📖 Reading', speak: '🎤 Speaking', writing: '✍️ Writing' }[kind] || '🧩 Grammar';
+  return { flash: '🃏 Word cards', match: '🔤 Words', sort: '🔤 Words', vmc: '🔤 Words', spell: '🔤 Words', reading: '📖 Reading', speak: '🎤 Speaking', writing: '✍️ Writing',
+    yflash: '🃏 Picture cards', ylisten: '👂 Words', ypic: '👀 Words', ycount: '🔢 Counting', yletter: '🔠 Letters', yname: '🔠 Letters', ymatch: '🔠 Letters', ytrace: '✏️ Tracing', yphrase: '💬 Talk time' }[kind] || '🧩 Grammar';
 }
 
 /** Main loop. */
@@ -131,7 +134,7 @@ function run(root, cfg, steps, who) {
     const res = ctrl.check();
     if (res.almost) {
       host.querySelector('.feedback')?.remove();
-      ctrl.el.append(h('div', { class: 'feedback warn' }, h('strong', { class: 't' }, 'Almost! 🤏'), 'Check your spelling and try again.'));
+      ctrl.el.append(h('div', { class: 'feedback warn' }, h('strong', { class: 't' }, 'Almost! 🤏'), res.message || 'Check your spelling and try again.'));
       return;
     }
     phase = 'feedback';
@@ -215,6 +218,7 @@ function run(root, cfg, steps, who) {
     sendBox.replaceChildren(
       h('h3', null, '📨 Last step: send your result to your teacher'),
       h('p', { class: 'small', style: { margin: '0 0 8px' } }, 'Your teacher can only see your work after you send it.'),
+      steps[0].unit.young ? h('p', { class: 'y-ar small', dir: 'rtl', lang: 'ar', style: { margin: '0 0 8px' } }, 'ولي الأمر الكريم: اضغط «Copy my result» ثم الصقها في محادثة المعلم على Preply.') : null,
       h('ol', { class: 'send-steps' }, h('li', null, 'Tap ', h('b', null, 'Copy my result')), h('li', null, 'Open your lesson chat (Preply)'), h('li', null, 'Paste it and send')),
       copyBtn, area,
       h('button', { class: 'btn ghost small', style: { marginTop: '6px' }, onclick: () => { area.classList.toggle('hidden'); area.select(); } }, 'Show the text'));
@@ -223,7 +227,7 @@ function run(root, cfg, steps, who) {
   }
 }
 
-const isRetryable = (step) => isScored(step.kind) && !['speak', 'match', 'sort'].includes(step.kind);
+const isRetryable = (step) => isScored(step.kind) && !['speak', 'match', 'sort', 'ymatch'].includes(step.kind);
 
 function feedback(res) {
   if (res.writing) return h('div', { class: 'feedback good' }, h('strong', { class: 't' }, '📝 Saved for your teacher'), h('div', null, res.explanation), h('div', { class: 'writing-ans', style: { marginTop: '8px' } }, res.expected));
@@ -248,7 +252,7 @@ function reviewLine(s) {
     case 'reading': return `Reading: “${it.title}”`;
     case 'speak': return `Say: ${it.text}`;
     case 'match': case 'sort': return it.words.map((w) => w.word).join(', ');
-    default: return s.ref;
+    default: return youngAnswer(s) || s.ref;
   }
 }
 

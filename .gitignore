@@ -1,2 +1,3 @@
 # Copyrighted course books: never publish
 *.pdf
+__pycache__/

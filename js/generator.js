@@ -14,6 +14,7 @@ export const PRESETS = {
  * returns refs[] in a sensible teaching order: flashcards → vocab → grammar → word work → reading → writing
  */
 export function generate({ packs, grammarIds = null, counts, seed = uid() }) {
+  if (packs.some((p) => p.young)) return generateYoung({ packs, counts: counts && 'words' in counts ? counts : PRESETS_YOUNG.quick, seed });
   const rand = rng(seed);
   const out = { flash: [], vocab: [], grammar: [], wordWork: [], reading: [], writing: [] };
   const split = (n) => spread(n, packs.length, rand); // share a count across chosen units
@@ -101,6 +102,46 @@ export function spread(n, k, rand = Math.random) {
 }
 function groupBy(arr, fn) { return arr.reduce((m, x) => ((m[fn(x)] ||= []).push(x), m), {}); }
 
+// ---------------------------------------------------------------- young learners (Grade 1)
+export const PRESETS_YOUNG = {
+  quick: { label: 'Quick play', note: '≈8 min', words: 4, counting: 1, letters: 2, tracing: 1, phrases: 1, flash: true },
+  full: { label: 'Full unit', note: '≈15 min', words: 6, counting: 2, letters: 4, tracing: 2, phrases: 2, flash: true },
+  words: { label: 'Words', note: '≈8 min', words: 8, counting: 2, letters: 0, tracing: 0, phrases: 0, flash: true },
+  letters: { label: 'Letters & sounds', note: '≈10 min', words: 0, counting: 0, letters: 6, tracing: 3, phrases: 0, flash: false },
+  talk: { label: 'Talk time', note: '≈6 min', words: 2, counting: 0, letters: 0, tracing: 0, phrases: 4, flash: false },
+};
+export const YOUNG_COUNTERS = [
+  ['words', '🖼️ Picture words', 0, 12], ['counting', '🔢 Counting', 0, 5], ['letters', '🔠 Letters & sounds', 0, 10],
+  ['tracing', '✏️ Letter tracing', 0, 5], ['phrases', '💬 Talk time', 0, 6],
+];
+export function generateYoung({ packs, counts, seed = uid() }) {
+  const rand = rng(seed);
+  const out = { flash: [], words: [], count: [], letters: [], trace: [], phrases: [] };
+  const share = (n) => spread(n || 0, packs.length, rand);
+  const [wS, cS, lS, tS, pS] = ['words', 'counting', 'letters', 'tracing', 'phrases'].map((k) => share(counts[k]));
+  packs.forEach((p, pi) => {
+    const W = p.words || [], L = p.letters || [], P = p.phrases || [];
+    const wi = shuffle(W.map((_, i) => i), rand);
+    if (counts.flash && W.length) out.flash.push(`${p.id}.fl.${wi.slice(0, Math.min(6, wi.length)).join('-')}`);
+    const nonNum = wi.filter((i) => !(W[i].count >= 1));
+    const pool = nonNum.length >= 3 ? nonNum : wi;
+    for (let k = 0; k < wS[pi] && pool.length; k++) out.words.push(`${p.id}.${k % 3 === 2 ? 'pw' : 'lw'}.${pool[k % pool.length]}`);
+    const nums = wi.filter((i) => W[i].count >= 1);
+    for (let k = 0; k < cS[pi] && nums.length; k++) out.count.push(`${p.id}.ct.${nums[k % nums.length]}`);
+    const li = shuffle(L.map((_, i) => i), rand);
+    for (let k = 0; k < lS[pi] && li.length; k++) {
+      const kind = ['lt', 'ln', 'ul'][k % 3];
+      if (kind === 'ul') out.letters.push(`${p.id}.ul.${shuffle(li, rand).slice(0, Math.min(4, li.length)).join('-')}`);
+      else out.letters.push(`${p.id}.${kind}.${li[k % li.length]}`);
+    }
+    for (let k = 0; k < tS[pi] && li.length; k++) out.trace.push(`${p.id}.tr.${li[(k * 3 + 1) % li.length]}`);
+    const pi2 = shuffle(P.map((x, i) => (x.a ? i : -1)).filter((i) => i >= 0), rand);
+    for (let k = 0; k < pS[pi] && pi2.length >= 2; k++) out.phrases.push(`${p.id}.ph.${pi2[k % pi2.length]}`);
+  });
+  const uniq = (a) => [...new Set(a)];
+  return uniq([...out.flash, ...shuffle(out.words, rand), ...out.count, ...out.letters, ...out.trace, ...out.phrases]);
+}
+
 /** Suggest a different ref of the same kind (for the builder's "swap" button). */
 export function alternative(ref, packs, exclude) {
   const [u, part] = ref.split('.');
@@ -108,6 +149,16 @@ export function alternative(ref, packs, exclude) {
   if (!p) return null;
   const rand = Math.random;
   let candidates = [];
+  if (p.young) {
+    if (['lw', 'pw'].includes(part)) candidates = p.words.map((w, i) => (w.count >= 1 ? null : `${u}.${part}.${i}`)).filter(Boolean);
+    else if (part === 'ct') candidates = p.words.map((w, i) => (w.count >= 1 ? `${u}.ct.${i}` : null)).filter(Boolean);
+    else if (['lt', 'ln', 'tr'].includes(part)) candidates = p.letters.map((_, i) => `${u}.${part}.${i}`);
+    else if (part === 'ph') candidates = p.phrases.map((x, i) => (x.a ? `${u}.ph.${i}` : null)).filter(Boolean);
+    else if (part === 'ul') return `${u}.ul.${shuffle(p.letters.map((_, i) => i)).slice(0, 4).join('-')}`;
+    else if (part === 'fl') return `${u}.fl.${shuffle(p.words.map((_, i) => i)).slice(0, 6).join('-')}`;
+    const pool = candidates.filter((c) => !exclude.has(c));
+    return pool.length ? pick1(pool) : null;
+  }
   if (/^g\d+$/.test(part)) candidates = p.grammar.find((g) => g.id === part).items.map((_, i) => `${u}.${part}.${i}`);
   else if (part === 'w') candidates = p.wordWork.items.map((_, i) => `${u}.w.${i}`);
   else if (/^r\d+$/.test(part)) candidates = p.reading.map((r) => `${u}.${r.id}`);

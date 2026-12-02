@@ -1,7 +1,7 @@
 // Homework builder: pick a student + units + skills → generated set → tweak → copy a message for the lesson chat.
 import { h, store, uid, toast } from '../util.js';
-import { loadAll, resolve, describe, kindLabel, isScored } from '../content.js';
-import { generate, alternative, PRESETS } from '../generator.js';
+import { loadAll, loadCourses, resolve, describe, kindLabel, isScored } from '../content.js';
+import { generate, alternative, PRESETS as PRESETS_STD, PRESETS_YOUNG, YOUNG_COUNTERS } from '../generator.js';
 import { saveHomework, settings } from '../api.js';
 import { getStudents, getStudent, resultsFor, mastery, encodeResult } from '../students.js';
 
@@ -12,11 +12,20 @@ const COUNTERS = [
 
 export async function builderView(root, unitId, studentId) {
   root.replaceChildren(h('div', { class: 'empty' }, 'Loading…'));
+  const placement = unitId === 'placement';
+  if (placement) unitId = '';
   const students = getStudents();
   let student = (studentId && getStudent(studentId)) || null;
-  const all = await loadAll(student?.course);
-  const byId = Object.fromEntries(all.map((u) => [u.id, u]));
   const last = store.get('builderPrefs', {});
+  const courses = await loadCourses();
+  const courseId = student?.course || (unitId && unitId.includes(':') ? unitId.split(':')[0] : '') || last.course || courses[0].id;
+  const course = courses.find((c) => c.id === courseId) || courses[0];
+  const young = course.type === 'young';
+  const PRESETS = young ? PRESETS_YOUNG : PRESETS_STD;
+  const CTRS = young ? YOUNG_COUNTERS : COUNTERS;
+  const all = await loadAll(course.id);
+  const byId = Object.fromEntries(all.map((u) => [u.id, u]));
+  const sameCourse = last.course === course.id || (!last.course && !young);
   // default unit: the requested one, else the student's least-mastered started unit, else last used
   let suggested = null;
   if (!unitId && student) {
@@ -26,12 +35,22 @@ export async function builderView(root, unitId, studentId) {
   const state = {
     units: new Set(unitId && byId[unitId] ? [unitId] : suggested ? [suggested] : (last.units || []).filter((u) => byId[u])),
     grammar: null, // null = all points of chosen units
-    preset: last.preset || 'full',
-    counts: { ...PRESETS[last.preset || 'full'], ...(last.counts || {}) },
+    preset: sameCourse && PRESETS[last.preset] ? last.preset : 'full',
+    counts: { ...PRESETS[sameCourse && PRESETS[last.preset] ? last.preset : 'full'], ...(sameCourse ? last.counts || {} : {}) },
     bank: last.bank ?? true, retry: last.retry ?? true,
     refs: [], title: '',
   };
   if (!state.units.size) state.units.add(all[1]?.id || all[0].id);
+  // placement check: a short sample of every unit, to find where a new student should start
+  const setPlacement = () => {
+    const core = all.filter((u) => u.unit > 0 && u.unit < 9);
+    state.units = new Set(core.map((u) => u.id));
+    state.grammar = null; state.preset = '';
+    state.counts = young ? { words: 6, counting: 1, letters: 5, tracing: 1, phrases: 3, flash: false }
+      : { vocab: 4, grammar: core.reduce((a, u) => a + u.grammar.length, 0), reading: 1, wordWork: 0, writing: 0, flash: false };
+    state.title = 'Placement check'; state.titleTouched = true;
+  };
+  if (placement) setPlacement();
 
   const left = h('div', { class: 'stack' });
   const right = h('div', { class: 'stack' });
@@ -41,7 +60,9 @@ export async function builderView(root, unitId, studentId) {
       h('div', { class: 'who-pick' },
         students.map((st) => h('button', { type: 'button', class: student?.id === st.id ? 'on' : '', onclick: () => { location.hash = `#/t/build/${[...state.units][0] ? encodeURIComponent([...state.units][0]) : ''}/${st.id}`; } }, h('span', { class: 'avatar' }, st.emoji), st.name)),
         h('button', { type: 'button', class: student ? '' : 'on', onclick: () => { location.hash = '#/t/build'; } }, h('span', { class: 'avatar' }, '🌐'), 'Any student'),
-        !students.length ? h('span', { class: 'muted small' }, 'Tip: add students in the Studio to personalise homework and track their progress.') : null)),
+        !students.length ? h('span', { class: 'muted small' }, 'Tip: add students in the Studio to personalise homework and track their progress.') : null),
+      !student && courses.length > 1 ? h('div', { class: 'tabs', style: { marginTop: '12px' } }, h('span', { class: 'muted small', style: { alignSelf: 'center' } }, 'Book:'),
+        courses.map((c) => h('a', { class: 'tab' + (c.id === course.id ? ' on' : ''), href: `#/t/build/${encodeURIComponent(c.id + ':' + c.units[1])}`, style: { textDecoration: 'none' } }, `${c.emoji} ${c.title}`))) : null),
     h('div', { class: 'builder' }, left, right)));
 
   const packs = () => [...state.units].map((u) => byId[u]);
@@ -53,22 +74,23 @@ export async function builderView(root, unitId, studentId) {
       h('div', { class: 'card' }, h('h3', null, 'Units'),
         h('div', { class: 'unit-pick' }, all.map((u) => h('label', { class: state.units.has(u.id) ? 'on' : '', style: { '--unit': u.color } },
           h('input', { type: 'checkbox', checked: state.units.has(u.id), onchange: (e) => { e.target.checked ? state.units.add(u.id) : state.units.delete(u.id); if (!state.units.size) state.units.add(u.id); state.grammar = null; paintLeft(); regenerate(); } }),
-          h('span', null, u.emoji), h('span', null, u.unit === 0 || u.unit === 9 ? u.title : `${u.unit}. ${u.title}`))))),
-      h('div', { class: 'card' }, h('h3', null, 'Grammar points'),
+          h('span', null, u.emoji), h('span', null, u.young ? (u.unit === 0 ? 'Intro' : `${u.unit}. ${u.title}`) : u.unit === 0 || u.unit === 9 ? u.title : `${u.unit}. ${u.title}`))))),
+      young ? null : h('div', { class: 'card' }, h('h3', null, 'Grammar points'),
         h('div', { class: 'stack', style: { marginTop: '6px' } }, gKeys.map(({ key, p, g }) => h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: !state.grammar || state.grammar.has(key), onchange: (e) => {
             state.grammar = state.grammar || new Set(gKeys.map((x) => x.key));
             e.target.checked ? state.grammar.add(key) : state.grammar.delete(key); regenerate();
           } }), h('span', null, g.title, ' ', h('span', { class: 'muted small' }, `(${p.unit === 0 || p.unit === 9 ? p.title : 'U' + p.unit}, ${g.items.length})`)))))),
       h('div', { class: 'card' }, h('h3', null, 'What to practise'),
+        h('button', { class: 'btn small', style: { margin: '6px 0 2px' }, title: 'One or two questions from every unit: shows which units your student already knows', onclick: () => { setPlacement(); paintLeft(); regenerate(); } }, '🧭 Placement check (all units)'),
         h('div', { class: 'tabs', style: { margin: '8px 0 10px' } }, Object.entries(PRESETS).map(([k, p]) => h('button', { class: 'tab' + (state.preset === k ? ' on' : ''), title: p.note, onclick: () => { state.preset = k; state.counts = { ...p }; paintLeft(); regenerate(); } }, p.label))),
-        COUNTERS.map(([k, label, min, max]) => h('div', { class: 'counter' }, h('span', { style: { fontWeight: 700 } }, label),
+        CTRS.map(([k, label, min, max]) => h('div', { class: 'counter' }, h('span', { style: { fontWeight: 700 } }, label),
           h('div', { class: 'ctl' }, h('button', { class: 'btn icon small', 'aria-label': 'less', onclick: () => { state.counts[k] = Math.max(min, (state.counts[k] || 0) - 1); state.preset = ''; paintLeft(); regenerate(); } }, '−'),
             h('b', null, state.counts[k] || 0),
             h('button', { class: 'btn icon small', 'aria-label': 'more', onclick: () => { state.counts[k] = Math.min(max, (state.counts[k] || 0) + 1); state.preset = ''; paintLeft(); regenerate(); } }, '+')))),
         h('div', { class: 'stack', style: { marginTop: '10px' } },
-          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!state.counts.flash, onchange: (e) => { state.counts.flash = e.target.checked; regenerate(); } }), 'Start with vocabulary flashcards'),
-          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: state.bank, onchange: (e) => { state.bank = e.target.checked; } }), 'Easier gap-fills (word bank instead of typing)'),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!state.counts.flash, onchange: (e) => { state.counts.flash = e.target.checked; regenerate(); } }), young ? 'Start with picture cards' : 'Start with vocabulary flashcards'),
+          young ? null : h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: state.bank, onchange: (e) => { state.bank = e.target.checked; } }), 'Easier gap-fills (word bank instead of typing)'),
           h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: state.retry, onchange: (e) => { state.retry = e.target.checked; } }), '“Try again” round for wrong answers'))),
     );
   }
@@ -80,7 +102,7 @@ export async function builderView(root, unitId, studentId) {
   }
   const autoTitle = () => {
     const ps = packs();
-    return ps.length === 1 ? `${ps[0].unit === 0 || ps[0].unit === 9 ? ps[0].title : `Unit ${ps[0].unit}: ${ps[0].title}`}` + (state.preset ? ` · ${PRESETS[state.preset].label}` : '') : `Review: Units ${ps.map((p) => p.unit).join(', ')}`;
+    return ps.length === 1 ? ps[0].label.replace(' · ', ': ') + (state.preset ? ` · ${PRESETS[state.preset].label}` : '') : `${young ? course.title + ' · ' : ''}Review: Units ${ps.map((p) => p.unit).join(', ')}`;
   };
 
   function paintRight() {
@@ -132,7 +154,7 @@ export async function builderView(root, unitId, studentId) {
     state.id = uid(8);
     const cfg = config(false);
     const url = await link(false);
-    store.set('builderPrefs', { units: [...state.units], preset: state.preset, counts: state.counts, bank: state.bank, retry: state.retry });
+    store.set('builderPrefs', { course: course.id, units: [...state.units], preset: state.preset, counts: state.counts, bank: state.bank, retry: state.retry });
     const hw = { id: cfg.id, title: cfg.t, studentId: student?.id || '', studentName: student?.name || '', created: new Date().toISOString(), refs: cfg.i, units: [...state.units], link: url };
     try { await saveHomework(hw); } catch (e) { toast('Saved here, but not to Google Sheets: ' + e.message, 'bad'); }
     shareBox(document.getElementById('share'), hw);

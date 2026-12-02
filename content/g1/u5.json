@@ -1,0 +1,88 @@
+{
+  "id": "u5", "unit": 5,
+  "title": "What's This? What's That?", "titleAr": "ما هذا؟ ما ذاك؟",
+  "emoji": "✏️", "color": "#0c8599",
+  "summary": "Asking what things are (What's this/that? It's a pencil.), asking about age (How old is he/she?), colors revision, and letter sounds A to J.",
+  "goals": [
+    "I can ask \"What's this?\" and \"What's that?\" and answer.",
+    "I can say \"This is an apple.\" and \"That's a book.\"",
+    "I can ask \"How old is he?\" or \"How old is she?\"",
+    "I can ask \"What color is it?\" and answer.",
+    "I can make the sounds of the letters A to J."
+  ],
+  "goalsAr": [
+    "أستطيع أن أسأل \"ما هذا؟\" و\"ما ذاك؟\" وأجيب.",
+    "أستطيع أن أقول \"هذه تفاحة.\" و\"ذلك كتاب.\"",
+    "أستطيع أن أسأل \"كم عمره؟\" أو \"كم عمرها؟\"",
+    "أستطيع أن أسأل \"ما لونه؟\" وأجيب.",
+    "أستطيع أن أنطق أصوات الحروف من A إلى J."
+  ],
+
+  "words": [
+    { "word": "pencil", "emoji": "✏️", "cat": "Classroom things", "ar": "قلم رصاص" },
+    { "word": "notebook", "emoji": "📓", "cat": "Classroom things", "ar": "دفتر" },
+    { "word": "book", "emoji": "📕", "cat": "Classroom things", "ar": "كتاب" },
+    { "word": "pen", "emoji": "🖊️", "cat": "Classroom things", "ar": "قلم حبر" },
+    { "word": "eraser", "emoji": "🧽", "cat": "Classroom things", "ar": "ممحاة" },
+    { "word": "bag", "emoji": "🎒", "cat": "Classroom things", "ar": "حقيبة" },
+    { "word": "apple", "emoji": "🍎", "cat": "Food", "ar": "تفاحة" },
+    { "word": "orange", "emoji": "🍊", "cat": "Food", "ar": "برتقالة" },
+    { "word": "egg", "emoji": "🥚", "cat": "Food", "ar": "بيضة" },
+    { "word": "red", "emoji": "🔴", "cat": "Colors", "ar": "أحمر" },
+    { "word": "green", "emoji": "🟢", "cat": "Colors", "ar": "أخضر" },
+    { "word": "purple", "emoji": "🟣", "cat": "Colors", "ar": "بنفسجي" },
+    { "word": "pink", "emoji": "🩷", "cat": "Colors", "ar": "وردي" },
+    { "word": "blue", "emoji": "🔵", "cat": "Colors", "ar": "أزرق" },
+    { "word": "black", "emoji": "⚫", "cat": "Colors", "ar": "أسود" },
+    { "word": "white", "emoji": "⚪", "cat": "Colors", "ar": "أبيض" },
+    { "word": "yellow", "emoji": "🟡", "cat": "Colors", "ar": "أصفر" }
+  ],
+
+  "phrases": [
+    { "q": "What's this?", "a": "It's a pencil.", "emoji": "✏️", "ar": "ما هذا؟ إنه قلم رصاص." },
+    { "q": "What's that?", "a": "It's a notebook.", "emoji": "📓", "ar": "ما ذاك؟ إنه دفتر." },
+    { "q": "This is an apple.", "a": "", "emoji": "🍎", "ar": "هذه تفاحة." },
+    { "q": "That's a book.", "a": "", "emoji": "📕", "ar": "ذلك كتاب." },
+    { "q": "How old is Fahad?", "a": "He's seven.", "emoji": "👦", "ar": "كم عمر فهد؟ عمره سبع سنوات." },
+    { "q": "How old is Noura?", "a": "She's six.", "emoji": "👧", "ar": "كم عمر نورة؟ عمرها ست سنوات." },
+    { "q": "How old are Sara and Omar?", "a": "They're seven.", "emoji": "👫", "ar": "كم عمر سارة وعمر؟ عمرهما سبع سنوات." },
+    { "q": "What color is it?", "a": "It's black and white.", "emoji": "🐄", "ar": "ما لونها؟ إنها سوداء وبيضاء." },
+    { "q": "Is it green?", "a": "Yes, it is.", "emoji": "🟢", "ar": "هل هو أخضر؟ نعم، هو كذلك." }
+  ],
+
+  "letterMode": "both",
+  "letters": [
+    { "upper": "A", "lower": "a", "word": "apple", "emoji": "🍎", "ar": "تفاحة" },
+    { "upper": "B", "lower": "b", "word": "bear", "emoji": "🐻", "ar": "دب" },
+    { "upper": "C", "lower": "c", "word": "cow", "emoji": "🐄", "ar": "بقرة" },
+    { "upper": "D", "lower": "d", "word": "duck", "emoji": "🦆", "ar": "بطة" },
+    { "upper": "E", "lower": "e", "word": "egg", "emoji": "🥚", "ar": "بيضة" },
+    { "upper": "F", "lower": "f", "word": "fish", "emoji": "🐟", "ar": "سمكة" },
+    { "upper": "G", "lower": "g", "word": "goat", "emoji": "🐐", "ar": "ماعز" },
+    { "upper": "H", "lower": "h", "word": "hat", "emoji": "🎩", "ar": "قبعة" },
+    { "upper": "I", "lower": "i", "word": "ink", "emoji": "🖋️", "ar": "حبر" },
+    { "upper": "J", "lower": "j", "word": "jet", "emoji": "✈️", "ar": "طائرة نفاثة" }
+  ],
+
+  "chant": {
+    "title": "What's This?",
+    "lines": [
+      "What's this? What's this?",
+      "It's a pen, a pen.",
+      "What's that? What's that?",
+      "It's a book, my friend.",
+      "What color is it?",
+      "Is it red? Is it blue?",
+      "It's green! It's green!",
+      "Yes, that's true!"
+    ]
+  },
+
+  "teacherTips": [
+    "Hold a thing close and say \"this\"; point to a thing far away and say \"that\".",
+    "Use family photos or toys: \"How old is he?\" \"He's seven.\"",
+    "Play a guessing game: hide a colored thing and ask \"Is it red?\" \"Is it green?\"",
+    "Say each letter sound with its word, A to J, and ask the child to find the picture.",
+    "Advice: keep your school things tidy."
+  ]
+}

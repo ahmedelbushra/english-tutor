@@ -1,0 +1,72 @@
+{
+  "id": "u3", "unit": 3,
+  "title": "My Family", "titleAr": "عائلتي",
+  "emoji": "👨‍👩‍👧‍👦", "color": "#c2255c",
+  "summary": "Introducing family and friends (This is my brother. Nice to meet you.), family words, and the letter sounds A to E.",
+  "goals": [
+    "I can introduce my brother or sister.",
+    "I can introduce a friend.",
+    "I can say \"Nice to meet you.\" and \"Nice to meet you, too.\"",
+    "I can name the people in my family.",
+    "I can make the sounds of A, B, C, D, and E."
+  ],
+  "goalsAr": [
+    "أستطيع أن أعرّف بأخي أو أختي.",
+    "أستطيع أن أعرّف بصديقي.",
+    "أستطيع أن أقول \"سعيد بلقائك.\" و\"وأنا أيضًا سعيد بلقائك.\"",
+    "أستطيع أن أسمّي أفراد عائلتي.",
+    "أستطيع أن أنطق أصوات الحروف A وB وC وD وE."
+  ],
+
+  "words": [
+    { "word": "Grandpa", "emoji": "👴", "cat": "Family", "ar": "جدّي" },
+    { "word": "Grandma", "emoji": "👵", "cat": "Family", "ar": "جدّتي" },
+    { "word": "Dad", "emoji": "👨", "cat": "Family", "ar": "أبي" },
+    { "word": "Mom", "emoji": "🧕", "cat": "Family", "ar": "أمي" },
+    { "word": "brother", "emoji": "👦", "cat": "Family", "ar": "أخ" },
+    { "word": "sister", "emoji": "👧", "cat": "Family", "ar": "أخت" },
+    { "word": "monkey", "emoji": "🐒", "cat": "Chant words", "ar": "قرد" },
+    { "word": "bed", "emoji": "🛏️", "cat": "Chant words", "ar": "سرير" },
+    { "word": "doctor", "emoji": "🧑‍⚕️", "cat": "Chant words", "ar": "طبيب" },
+    { "word": "jumping", "emoji": "🤸", "cat": "Chant words", "ar": "يقفز" }
+  ],
+
+  "phrases": [
+    { "q": "This is my brother, Fahad.", "a": "Nice to meet you.", "emoji": "👦", "ar": "هذا أخي فهد. سعيد بلقائك." },
+    { "q": "Nice to meet you.", "a": "Nice to meet you, too.", "emoji": "🤝", "ar": "سعيد بلقائك. وأنا أيضًا سعيد بلقائك." },
+    { "q": "This is my sister, Noura.", "a": "Nice to meet you.", "emoji": "👧", "ar": "هذه أختي نورة. سعيد بلقائك." },
+    { "q": "This is my friend, Omar.", "a": "Nice to meet you.", "emoji": "🧒", "ar": "هذا صديقي عمر. سعيد بلقائك." },
+    { "q": "This is my Mom.", "a": "Hello!", "emoji": "🧕", "ar": "هذه أمي. مرحبًا!" },
+    { "q": "This is my Grandpa.", "a": "Hello!", "emoji": "👴", "ar": "هذا جدّي. مرحبًا!" }
+  ],
+
+  "letterMode": "both",
+  "letters": [
+    { "upper": "A", "lower": "a", "word": "apple", "emoji": "🍎", "ar": "تفاحة" },
+    { "upper": "B", "lower": "b", "word": "bear", "emoji": "🐻", "ar": "دب" },
+    { "upper": "C", "lower": "c", "word": "cow", "emoji": "🐄", "ar": "بقرة" },
+    { "upper": "D", "lower": "d", "word": "duck", "emoji": "🦆", "ar": "بطة" },
+    { "upper": "E", "lower": "e", "word": "egg", "emoji": "🥚", "ar": "بيضة" }
+  ],
+
+  "chant": {
+    "title": "Five Little Monkeys",
+    "lines": [
+      "Five little monkeys",
+      "Jumping on the bed.",
+      "One fell off",
+      "And bumped his head.",
+      "Mom called the doctor,",
+      "And the doctor said,",
+      "\"No more monkeys",
+      "Jumping on the bed!\""
+    ]
+  },
+
+  "teacherTips": [
+    "Use five fingers for the monkeys and take one away each time. Count down from five.",
+    "Ask the child to draw the family and say \"This is my Dad. This is my Mom.\"",
+    "Practise introductions with a toy or a family photo: \"This is my sister, Noura.\"",
+    "For each letter say the sound, then the word: \"A says a, a, apple.\""
+  ]
+}

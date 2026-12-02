@@ -1,0 +1,78 @@
+{
+  "id": "u4", "unit": 4,
+  "title": "How Old Are You?", "titleAr": "كم عمرك؟",
+  "emoji": "🎂", "color": "#6741d9",
+  "summary": "Asking and saying age, numbers one to ten, six shapes, and the letter sounds F to J.",
+  "goals": [
+    "I can say my age.",
+    "I can ask \"How old are you?\"",
+    "I can count from one to ten.",
+    "I can say the names of three shapes.",
+    "I can make the sounds of F, G, H, I, and J."
+  ],
+  "goalsAr": [
+    "أستطيع أن أقول عمري.",
+    "أستطيع أن أسأل \"كم عمرك؟\"",
+    "أستطيع أن أعدّ من واحد إلى عشرة.",
+    "أستطيع أن أقول أسماء ثلاثة أشكال.",
+    "أستطيع أن أنطق أصوات الحروف F وG وH وI وJ."
+  ],
+
+  "words": [
+    { "word": "one", "emoji": "1️⃣", "cat": "Numbers", "ar": "واحد", "count": 1 },
+    { "word": "two", "emoji": "2️⃣", "cat": "Numbers", "ar": "اثنان", "count": 2 },
+    { "word": "three", "emoji": "3️⃣", "cat": "Numbers", "ar": "ثلاثة", "count": 3 },
+    { "word": "four", "emoji": "4️⃣", "cat": "Numbers", "ar": "أربعة", "count": 4 },
+    { "word": "five", "emoji": "5️⃣", "cat": "Numbers", "ar": "خمسة", "count": 5 },
+    { "word": "six", "emoji": "6️⃣", "cat": "Numbers", "ar": "ستة", "count": 6 },
+    { "word": "seven", "emoji": "7️⃣", "cat": "Numbers", "ar": "سبعة", "count": 7 },
+    { "word": "eight", "emoji": "8️⃣", "cat": "Numbers", "ar": "ثمانية", "count": 8 },
+    { "word": "nine", "emoji": "9️⃣", "cat": "Numbers", "ar": "تسعة", "count": 9 },
+    { "word": "ten", "emoji": "🔟", "cat": "Numbers", "ar": "عشرة", "count": 10 },
+    { "word": "square", "emoji": "🟦", "cat": "Shapes", "ar": "مربع" },
+    { "word": "triangle", "emoji": "🔺", "cat": "Shapes", "ar": "مثلث" },
+    { "word": "rectangle", "emoji": "🚪", "cat": "Shapes", "ar": "مستطيل (مثل الباب)" },
+    { "word": "circle", "emoji": "⭕", "cat": "Shapes", "ar": "دائرة" },
+    { "word": "diamond", "emoji": "🔷", "cat": "Shapes", "ar": "معيّن" },
+    { "word": "star", "emoji": "⭐", "cat": "Shapes", "ar": "نجمة" }
+  ],
+
+  "phrases": [
+    { "q": "How old are you?", "a": "I'm six years old.", "emoji": "6️⃣", "ar": "كم عمرك؟ عمري ست سنوات." },
+    { "q": "How old are you?", "a": "I'm seven years old.", "emoji": "7️⃣", "ar": "كم عمرك؟ عمري سبع سنوات." },
+    { "q": "What's this shape?", "a": "It's a triangle.", "emoji": "🔺", "ar": "ما هذا الشكل؟ إنه مثلث." },
+    { "q": "What's this shape?", "a": "It's a star.", "emoji": "⭐", "ar": "ما هذا الشكل؟ إنه نجمة." },
+    { "q": "How many claps?", "a": "Five!", "emoji": "👏", "ar": "كم تصفيقة؟ خمس!" },
+    { "q": "Five!", "a": "That's right.", "emoji": "✅", "ar": "خمسة! إجابة صحيحة." }
+  ],
+
+  "letterMode": "both",
+  "letters": [
+    { "upper": "F", "lower": "f", "word": "fish", "emoji": "🐟", "ar": "سمكة" },
+    { "upper": "G", "lower": "g", "word": "goat", "emoji": "🐐", "ar": "ماعز" },
+    { "upper": "H", "lower": "h", "word": "hat", "emoji": "🎩", "ar": "قبعة" },
+    { "upper": "I", "lower": "i", "word": "ink", "emoji": "🖋️", "ar": "حبر" },
+    { "upper": "J", "lower": "j", "word": "jet", "emoji": "✈️", "ar": "طائرة نفاثة" }
+  ],
+
+  "chant": {
+    "title": "Camels in the Sand",
+    "lines": [
+      "One camel, two camels,",
+      "Walking in the sand.",
+      "Three camels, four camels,",
+      "Across the desert land.",
+      "Five, six, seven,",
+      "Eight, nine, ten!",
+      "Ten little camels.",
+      "Count them again!"
+    ]
+  },
+
+  "teacherTips": [
+    "Count fingers together while you chant. Hold up the right number for each word.",
+    "Play \"Clap and Guess\": clap a few times and ask \"How many claps?\"",
+    "Make shapes with your fingers or draw them in the air and let the child name them.",
+    "Find shapes at home: a door is a rectangle, a clock is a circle."
+  ]
+}

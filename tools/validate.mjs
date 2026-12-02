@@ -1,12 +1,20 @@
 // Validates every unit pack in content/g6 against docs/CONTENT_FORMAT.md.
-// Usage: node tools/validate.mjs [u1 u2 ...]
+// Usage: node tools/validate.mjs            → every course in content/courses.json
+//        node tools/validate.mjs u1 u2      → those units of the first course (Grade 6)
+//        node tools/validate.mjs wc1        → every unit of one course
+//        node tools/validate.mjs wc1:u2     → one unit of one course
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv.slice(2);
-const ids = only.length ? only : Array.from({ length: 10 }, (_, i) => `u${i}`);
+const courses = JSON.parse(readFileSync(join(root, 'content', 'courses.json'), 'utf8'));
+const targets = []; // { course, id }
+for (const c of courses) for (const u of c.units) {
+  const want = !only.length || only.includes(c.id) || only.includes(`${c.id}:${u}`) || (c === courses[0] && only.includes(u));
+  if (want) targets.push({ course: c, id: u });
+}
 let errors = 0, warnings = 0;
 const err = (u, m) => { errors++; console.log(`  ERROR ${u}: ${m}`); };
 const warn = (u, m) => { warnings++; console.log(`  warn  ${u}: ${m}`); };
@@ -59,14 +67,16 @@ function checkItem(u, where, it, allowed) {
   }
 }
 
-for (const id of ids) {
-  const file = join(root, 'content', 'g6', `${id}.json`);
+for (const { course, id: uid } of targets) {
+  const id = course === courses[0] ? uid : `${course.id}:${uid}`;
+  const file = join(root, course.dir, `${uid}.json`);
+  if (course.type === 'young') { validateYoung(id, uid, file); continue; }
   if (!existsSync(file)) { console.log(`${id}: MISSING`); errors++; continue; }
   let p;
   try { p = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { console.log(`${id}: INVALID JSON ${e.message}`); errors++; continue; }
   const before = errors;
   const edge = p.unit === 0 || p.unit === 9;
-  if (p.id !== id) err(id, `id should be "${id}"`);
+  if (p.id !== uid) err(id, `id should be "${uid}"`);
   for (const k of ['title', 'emoji', 'color', 'bigQuestion', 'summary']) if (!str(p[k])) err(id, `missing ${k}`);
   if (!/^#[0-9a-fA-F]{6}$/.test(p.color || '')) err(id, 'color must be #rrggbb');
   if (!Array.isArray(p.warmup) || p.warmup.length < 3) err(id, 'warmup needs >= 3 questions');
@@ -131,5 +141,43 @@ for (const id of ids) {
   const nItems = (p.grammar || []).reduce((a, g) => a + (g.items || []).length, 0);
   console.log(`${id} ${p.title}: ${p.vocab?.length || 0} words, ${(p.grammar || []).length} grammar pts, ${nItems} grammar items, ${(p.reading || []).length} readings — ${errors === before ? 'ok' : 'FAILED'}`);
 }
+function validateYoung(id, uid, file) {
+  if (!existsSync(file)) { console.log(`${id}: MISSING`); errors++; return; }
+  let p;
+  try { p = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { console.log(`${id}: INVALID JSON ${e.message}`); errors++; return; }
+  const before = errors;
+  if (p.id !== uid) err(id, `id should be "${uid}"`);
+  for (const k of ['title', 'titleAr', 'emoji', 'color', 'summary']) if (!str(p[k])) err(id, `missing ${k}`);
+  if (!/^#[0-9a-fA-F]{6}$/.test(p.color || '')) err(id, 'color must be #rrggbb');
+  if (!Array.isArray(p.goals) || p.goals.length < 3) err(id, 'goals needs >= 3');
+  if (!Array.isArray(p.goalsAr) || p.goalsAr.length !== (p.goals || []).length) err(id, 'goalsAr must match goals');
+  const words = p.words || [];
+  if (words.length < 6) err(id, 'words needs >= 6');
+  const cats = {}, seen = new Set();
+  words.forEach((w, i) => {
+    for (const k of ['word', 'emoji', 'cat', 'ar']) if (!str(w[k])) err(id, `words[${i}] ${w.word || ''} missing ${k}`);
+    if (seen.has(norm(w.word))) err(id, `duplicate word ${w.word}`); seen.add(norm(w.word));
+    (cats[w.cat] ||= []).push(w);
+    if (w.cat === 'Numbers' && !(w.count >= 0)) err(id, `number ${w.word} needs count`);
+  });
+  for (const [c, list] of Object.entries(cats)) {
+    if (list.length < 3) err(id, `category "${c}" has < 3 words`);
+    if (new Set(list.map((w) => w.emoji)).size !== list.length) err(id, `category "${c}" has repeated emoji`);
+  }
+  if (!Array.isArray(p.phrases) || p.phrases.length < 3) err(id, 'phrases needs >= 3');
+  (p.phrases || []).forEach((x, i) => { if (!str(x.q) || typeof x.a !== 'string' || !str(x.emoji) || !str(x.ar)) err(id, `phrases[${i}] needs q, a, emoji, ar`); });
+  if (!['upper', 'lower', 'both'].includes(p.letterMode)) err(id, 'letterMode must be upper/lower/both');
+  if (!Array.isArray(p.letters) || p.letters.length < 3) err(id, 'letters needs >= 3');
+  (p.letters || []).forEach((l, i) => {
+    if (!/^[A-Z]$/.test(l.upper || '') || l.lower !== (l.upper || '').toLowerCase()) err(id, `letters[${i}] upper/lower wrong`);
+    for (const k of ['word', 'emoji', 'ar']) if (!str(l[k])) err(id, `letters[${i}] missing ${k}`);
+    if (str(l.word) && l.word[0].toUpperCase() !== l.upper) err(id, `letters[${i}] word "${l.word}" must start with ${l.upper}`);
+  });
+  if (!p.chant || !str(p.chant.title) || !Array.isArray(p.chant.lines) || p.chant.lines.length < 4) err(id, 'chant needs title + >= 4 lines');
+  if (!Array.isArray(p.teacherTips) || p.teacherTips.length < 2) err(id, 'teacherTips needs >= 2');
+  console.log(`${id} ${p.title}: ${words.length} words, ${Object.keys(cats).length} groups, ${(p.phrases || []).length} phrases, ${(p.letters || []).length} letters — ${errors === before ? 'ok' : 'FAILED'}`);
+}
+
+
 console.log(errors ? `\n${errors} error(s), ${warnings} warning(s)` : `\nOK (${warnings} warning(s))`);
 process.exit(errors ? 1 : 0);

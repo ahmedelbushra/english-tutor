@@ -17,10 +17,13 @@ export async function libraryView(root, courseId) {
         return h('div', { class: 'card unit-card', style: { '--unit': u.color } },
           h('div', { class: 'row', style: { gap: '14px', flexWrap: 'nowrap' } },
             h('span', { class: 'planet' }, u.emoji),
-            h('div', { style: { minWidth: 0 } }, h('span', { class: 'num' }, u.unit === 0 ? 'Welcome' : u.unit === 9 ? 'Review' : `Unit ${u.unit}`), h('h3', { style: { margin: '2px 0 0' } }, u.title))),
+            h('div', { style: { minWidth: 0 } }, h('span', { class: 'num' }, u.unit === 0 ? (u.young ? 'Introduction' : 'Welcome') : u.unit === 9 ? 'Review' : `Unit ${u.unit}`), h('h3', { style: { margin: '2px 0 0' } }, u.title))),
           h('p', { class: 'muted small', style: { margin: 0 } }, u.summary),
-          h('div', { class: 'small', style: { fontWeight: 500 } }, '🧩 ', u.grammar.map((g) => g.title).join(' · ')),
-          h('div', { class: 'row small', style: { gap: '6px' } }, h('span', { class: 'badge' }, `${u.vocab.length} words`), h('span', { class: 'badge' }, `${nQ} questions`), h('span', { class: 'badge' }, `${u.reading.length} readings`)),
+          u.young
+            ? [h('div', { class: 'y-ar small', dir: 'rtl', lang: 'ar' }, u.titleAr), h('div', { class: 'small', style: { fontWeight: 500 } }, '🖼️ ', [...new Set(u.words.map((w) => w.cat))].join(' · ')),
+              h('div', { class: 'row small', style: { gap: '6px' } }, h('span', { class: 'badge' }, `${u.words.length} words`), h('span', { class: 'badge' }, `${u.phrases.length} phrases`), h('span', { class: 'badge' }, `letters ${u.letters[0].upper}–${u.letters[u.letters.length - 1].upper}`))]
+            : [h('div', { class: 'small', style: { fontWeight: 500 } }, '🧩 ', u.grammar.map((g) => g.title).join(' · ')),
+              h('div', { class: 'row small', style: { gap: '6px' } }, h('span', { class: 'badge' }, `${u.vocab.length} words`), h('span', { class: 'badge' }, `${nQ} questions`), h('span', { class: 'badge' }, `${u.reading.length} readings`))],
           h('div', { class: 'row', style: { marginTop: 'auto', paddingTop: '6px' } },
             h('a', { class: 'btn small unit', href: `#/t/teach/${encodeURIComponent(u.id)}` }, '▶ Teach'),
             h('a', { class: 'btn small', href: `#/t/build/${encodeURIComponent(u.id)}` }, '＋ Homework'),

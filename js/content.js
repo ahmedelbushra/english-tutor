@@ -51,6 +51,16 @@ function prepare(p, course) {
   p.file = p.id;
   p.id = `${course.id}:${p.id}`; // globally unique key used in every ref
   p.course = course;
+  p.young = course.type === 'young';
+  if (p.young) {
+    // picture-and-audio units: map to the shared shape so lists, mastery and the word wheel just work
+    p.vocab = (p.words || []).map((w) => ({ ...w, meaning: w.ar, example: '', pos: '', set: 1 }));
+    p.grammar = []; p.reading = []; p.writing = []; p.speaking = []; p.wordWork = { title: '', rule: '', items: [] };
+    p.bigQuestion ||= p.goals?.[0] || '';
+    p.label = p.unit === 0 ? 'Introduction' : `Unit ${p.unit} · ${p.title}`;
+    p.custom = []; p.proper = new Set();
+    return p;
+  }
   p.label = p.unit === 0 || p.unit === 9 ? p.title : `Unit ${p.unit} · ${p.title}`;
   // Merge the teacher's custom vocab/questions for this unit.
   const mine = getMaterials()[p.id] || { vocab: [], items: [] };
@@ -84,6 +94,9 @@ const KIND_LABEL = {
   mc: 'Choose', gap: 'Fill the gap', order: 'Order the words', transform: 'Rewrite', fix: 'Right or wrong?',
   reading: 'Reading', writing: 'Writing', speak: 'Say it', flash: 'Learn the words', match: 'Match',
   vmc: 'Word meaning', spell: 'Listen & spell', sort: 'Sort the words',
+  // young learners (Grade 1)
+  ylisten: 'Listen and tap', ypic: 'Look and choose', yletter: 'First letter', yname: 'Find the letter', ymatch: 'Big and small letters',
+  ytrace: 'Trace the letter', ycount: 'Count', yphrase: 'Talk time', yflash: 'New words',
 };
 export const kindLabel = (k) => KIND_LABEL[k] || k;
 
@@ -97,6 +110,7 @@ export function resolve(ref, packs, extra = {}) {
   if (!p) return null;
   const base = { ref, unit: p };
   const words = (s) => s.split('-').map(Number).map((i) => p.vocab[i]).filter(Boolean);
+  if (p.young) return resolveYoung(ref, p, part, rest, base);
   if (/^g\d+$/.test(part)) {
     const g = p.grammar.find((x) => x.id === part);
     const item = g && g.items[Number(rest)];
@@ -130,6 +144,47 @@ export function resolve(ref, packs, extra = {}) {
   return null;
 }
 
+/**
+ * Young-learner refs:  lw.<w> listen & tap · pw.<w> picture → word · lt.<l> first letter · ln.<l> letter name
+ * ul.<l-l-l> big/small match · tr.<l> trace · ct.<w> count · ph.<p> phrase answer · fl.<w-w-w> word cards
+ * Options are chosen deterministically from the ref, so a link always shows the same question.
+ */
+function resolveYoung(ref, p, part, rest, base) {
+  const r = rng(hashStr(ref));
+  const W = p.words || [], L = p.letters || [], P = p.phrases || [];
+  const sec = { lw: 'Words', pw: 'Words', fl: 'Words', ct: 'Numbers', lt: 'Letters & sounds', ln: 'Letters & sounds', ul: 'Letters & sounds', tr: 'Tracing', ph: 'Talk time' }[part];
+  const pickOthers = (pool, item, n) => shuffle(pool.filter((x) => x !== item), r).slice(0, n);
+  const i = Number(rest);
+  switch (part) {
+    case 'lw': case 'pw': {
+      const w = W[i]; if (!w) return null;
+      const same = W.filter((x) => x.cat === w.cat && x !== w);
+      const others = (same.length >= 3 ? shuffle(same, r) : shuffle([...same, ...pickOthers(W.filter((x) => x.cat !== w.cat), w, 3)], r)).slice(0, 3);
+      return { ...base, kind: part === 'lw' ? 'ylisten' : 'ypic', section: sec, item: { word: w, options: shuffle([w, ...others], r) } };
+    }
+    case 'fl': return { ...base, kind: 'yflash', section: sec, item: { words: rest.split('-').map(Number).map((k) => W[k]).filter(Boolean) } };
+    case 'ct': {
+      const w = W[i]; if (!w || !(w.count >= 1)) return null;
+      const nums = W.filter((x) => x.count >= 1);
+      const objects = ['🍎', '⭐', '🐪', '🎈', '🐟', '🌸', '🚗', '🐥'];
+      return { ...base, kind: 'ycount', section: sec, item: { word: w, object: objects[Math.floor(r() * objects.length)], options: shuffle([w, ...pickOthers(nums, w, 3)], r) } };
+    }
+    case 'lt': case 'ln': case 'tr': {
+      const l = L[i]; if (!l) return null;
+      const pool = L.length >= 4 ? L : 'ABCDEFGHIJ'.split('').map((c) => ({ upper: c, lower: c.toLowerCase() }));
+      const others = shuffle(pool.filter((x) => x.upper !== l.upper), r).slice(0, 2);
+      return { ...base, kind: { lt: 'yletter', ln: 'yname', tr: 'ytrace' }[part], section: sec, item: { letter: l, mode: p.letterMode, options: shuffle([l, ...others], r) } };
+    }
+    case 'ul': return { ...base, kind: 'ymatch', section: sec, item: { letters: rest.split('-').map(Number).map((k) => L[k]).filter(Boolean) } };
+    case 'ph': {
+      const x = P[i]; if (!x || !x.a) return null;
+      const others = shuffle(P.filter((y) => y !== x && y.a && y.a !== x.a), r).slice(0, 2);
+      return { ...base, kind: 'yphrase', section: sec, item: { phrase: x, options: shuffle([x, ...others], r) } };
+    }
+  }
+  return null;
+}
+
 /** Short one-line description of a step (for builder lists and result analysis). */
 export function describe(step) {
   if (!step) return '(missing question)';
@@ -145,13 +200,21 @@ export function describe(step) {
     case 'speak': return it.text;
     case 'flash': case 'match': case 'sort': return it.words.map((w) => w.word).join(', ');
     case 'vmc': return `Meaning of “${it.word.word}”`;
+    case 'ylisten': case 'ypic': return `${it.word.emoji} ${it.word.word}`;
+    case 'ycount': return `Count: ${it.word.word}`;
+    case 'yletter': return `${it.letter.word}: first letter ${it.letter.upper}`;
+    case 'yname': return `Find the letter ${it.letter.upper}`;
+    case 'ytrace': return `Trace ${it.mode === 'lower' ? it.letter.lower : it.letter.upper}`;
+    case 'ymatch': return it.letters.map((l) => l.upper + l.lower).join(' ');
+    case 'yphrase': return `${it.phrase.q} → ${it.phrase.a}`;
+    case 'yflash': return it.words.map((w) => w.word).join(', ');
     case 'spell': return `Spell “${it.word.word}”`;
     default: return step.ref;
   }
 }
 
 /** Is this step auto-marked? (writing and flashcards are not) */
-export const isScored = (kind) => !['flash', 'writing'].includes(kind);
+export const isScored = (kind) => !['flash', 'writing', 'yflash'].includes(kind);
 
 /** Load every unit a list of refs needs. */
 export async function packsFor(refs) {
