@@ -1,7 +1,7 @@
 // Service worker: fast repeat visits and offline use.
 // - App files (html/js/css/json): stale-while-revalidate → instant load, updated copy fetched in the background.
 // - Audio clips, icons and fonts: cache-first (they never change for the same file name).
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `shell-${VERSION}`, MEDIA = 'media-v1';
 const CORE = ['./', './index.html', './css/app.css', './js/app.js', './js/util.js', './js/content.js', './js/tts.js', './js/exercises.js', './js/young.js',
   './js/generator.js', './js/students.js', './js/api.js', './js/config.js', './js/student/player.js', './content/courses.json', './audio/index.json', './manifest.webmanifest'];

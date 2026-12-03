@@ -1,7 +1,7 @@
 // Homework builder: pick a student + units + skills → generated set → tweak → copy a message for the lesson chat.
 import { h, store, uid, toast } from '../util.js';
 import { loadAll, loadCourses, resolve, describe, kindLabel, isScored } from '../content.js';
-import { generate, alternative, PRESETS as PRESETS_STD, PRESETS_YOUNG, YOUNG_COUNTERS } from '../generator.js';
+import { generate, alternative, unitParts, PRESETS as PRESETS_STD, PRESETS_YOUNG, YOUNG_COUNTERS } from '../generator.js';
 import { saveHomework, settings } from '../api.js';
 import { getStudents, getStudent, resultsFor, mastery, encodeResult } from '../students.js';
 
@@ -34,7 +34,8 @@ export async function builderView(root, unitId, studentId) {
   }
   const state = {
     units: new Set(unitId && byId[unitId] ? [unitId] : suggested ? [suggested] : (last.units || []).filter((u) => byId[u])),
-    grammar: null, // null = all points of chosen units
+    parts: null, // null = the whole unit; else a Set of unitParts() keys
+    partLabel: '',
     preset: sameCourse && PRESETS[last.preset] ? last.preset : 'full',
     counts: { ...PRESETS[sameCourse && PRESETS[last.preset] ? last.preset : 'full'], ...(sameCourse ? last.counts || {} : {}) },
     bank: last.bank ?? true, retry: last.retry ?? true,
@@ -45,7 +46,7 @@ export async function builderView(root, unitId, studentId) {
   const setPlacement = () => {
     const core = all.filter((u) => u.unit > 0 && u.unit < 9);
     state.units = new Set(core.map((u) => u.id));
-    state.grammar = null; state.preset = '';
+    state.parts = null; state.partLabel = ''; state.preset = '';
     state.counts = young ? { words: 6, counting: 1, letters: 5, tracing: 1, phrases: 3, flash: false }
       : { vocab: 4, grammar: core.reduce((a, u) => a + u.grammar.length, 0), reading: 1, wordWork: 0, writing: 0, flash: false };
     state.title = 'Placement check'; state.titleTouched = true;
@@ -69,21 +70,15 @@ export async function builderView(root, unitId, studentId) {
   const packMap = () => Object.fromEntries(packs().map((p) => [p.id, p]));
 
   function paintLeft() {
-    const gKeys = packs().flatMap((p) => p.grammar.map((g) => ({ key: `${p.id}.${g.id}`, p, g })));
     left.replaceChildren(
       h('div', { class: 'card' }, h('h3', null, 'Units'),
         h('div', { class: 'unit-pick' }, all.map((u) => h('label', { class: state.units.has(u.id) ? 'on' : '', style: { '--unit': u.color } },
-          h('input', { type: 'checkbox', checked: state.units.has(u.id), onchange: (e) => { e.target.checked ? state.units.add(u.id) : state.units.delete(u.id); if (!state.units.size) state.units.add(u.id); state.grammar = null; paintLeft(); regenerate(); } }),
+          h('input', { type: 'checkbox', checked: state.units.has(u.id), onchange: (e) => { e.target.checked ? state.units.add(u.id) : state.units.delete(u.id); if (!state.units.size) state.units.add(u.id); state.parts = null; state.partLabel = ''; paintLeft(); regenerate(); } }),
           h('span', null, u.emoji), h('span', null, u.young ? (u.unit === 0 ? 'Intro' : `${u.unit}. ${u.title}`) : u.unit === 0 || u.unit === 9 ? u.title : `${u.unit}. ${u.title}`))))),
-      young ? null : h('div', { class: 'card' }, h('h3', null, 'Grammar points'),
-        h('div', { class: 'stack', style: { marginTop: '6px' } }, gKeys.map(({ key, p, g }) => h('label', { class: 'check' },
-          h('input', { type: 'checkbox', checked: !state.grammar || state.grammar.has(key), onchange: (e) => {
-            state.grammar = state.grammar || new Set(gKeys.map((x) => x.key));
-            e.target.checked ? state.grammar.add(key) : state.grammar.delete(key); regenerate();
-          } }), h('span', null, g.title, ' ', h('span', { class: 'muted small' }, `(${p.unit === 0 || p.unit === 9 ? p.title : 'U' + p.unit}, ${g.items.length})`)))))),
+      partsCard(),
       h('div', { class: 'card' }, h('h3', null, 'What to practise'),
         h('button', { class: 'btn small', style: { margin: '6px 0 2px' }, title: 'One or two questions from every unit: shows which units your student already knows', onclick: () => { setPlacement(); paintLeft(); regenerate(); } }, '🧭 Placement check (all units)'),
-        h('div', { class: 'tabs', style: { margin: '8px 0 10px' } }, Object.entries(PRESETS).map(([k, p]) => h('button', { class: 'tab' + (state.preset === k ? ' on' : ''), title: p.note, onclick: () => { state.preset = k; state.counts = { ...p }; paintLeft(); regenerate(); } }, p.label))),
+        h('div', { class: 'tabs', style: { margin: '8px 0 10px' } }, Object.entries(PRESETS).map(([k, p]) => h('button', { class: 'tab' + (state.preset === k ? ' on' : ''), title: p.note, onclick: () => { state.preset = k; state.counts = { ...p }; if (state.parts) syncCounts(false); paintLeft(); regenerate(); } }, p.label))),
         CTRS.map(([k, label, min, max]) => h('div', { class: 'counter' }, h('span', { style: { fontWeight: 700 } }, label),
           h('div', { class: 'ctl' }, h('button', { class: 'btn icon small', 'aria-label': 'less', onclick: () => { state.counts[k] = Math.max(min, (state.counts[k] || 0) - 1); state.preset = ''; paintLeft(); regenerate(); } }, '−'),
             h('b', null, state.counts[k] || 0),
@@ -95,14 +90,111 @@ export async function builderView(root, unitId, studentId) {
     );
   }
 
+
+  // ---- which part of the unit (book order) ----
+  const DEFAULTS = young ? { words: 6, counting: 2, letters: 4, tracing: 2, phrases: 3 } : { vocab: 5, grammar: 10, wordWork: 3, reading: 1, writing: 1 };
+  const isOn = (key) => !state.parts || state.parts.has(key);
+  const allKeys = () => packs().flatMap((p) => unitParts(p).map((r) => r.key));
+  /** Which counters have something to draw from with the current parts. */
+  function available() {
+    const on = packs().flatMap((p) => unitParts(p).filter((r) => isOn(r.key)).map((r) => ({ ...r, p })));
+    const has = (kind) => on.some((r) => r.kind === kind);
+    if (young) {
+      const cats = on.filter((r) => r.kind === 'cat').map((r) => r.p.words.filter((w) => w.cat === r.label));
+      return { words: cats.some((ws) => ws.some((w) => !(w.count >= 1))), counting: cats.some((ws) => ws.some((w) => w.count >= 1)),
+        letters: has('letter'), tracing: has('letter'), phrases: has('talk') };
+    }
+    return { vocab: has('v'), grammar: has('g') || has('custom'), wordWork: has('ww'), reading: has('read'), writing: has('wr') };
+  }
+  /** Turn counters on/off to match the chosen parts (force = reset to defaults). */
+  function syncCounts(force) {
+    const av = available();
+    for (const [k] of CTRS) {
+      if (!av[k]) state.counts[k] = 0;
+      else if (force || !state.counts[k]) state.counts[k] = DEFAULTS[k];
+    }
+    if (young ? !av.words && !av.counting : !av.vocab) state.counts.flash = false;
+  }
+  function setParts(keys, label) {
+    state.parts = keys ? new Set(keys) : null; state.partLabel = label || ''; state.preset = '';
+    if (keys) syncCounts(true); else state.counts = { ...PRESETS.full }, state.preset = 'full';
+    paintLeft(); regenerate();
+  }
+  function toggle(key, on) {
+    state.parts ||= new Set(allKeys());
+    on ? state.parts.add(key) : state.parts.delete(key);
+    if (state.parts.size === allKeys().length) state.parts = null;
+    state.partLabel = ''; state.preset = '';
+    syncCounts(false); paintLeft(); regenerate();
+  }
+  /** One-tap lessons, following the book. */
+  function lessons(p) {
+    const rows = unitParts(p), k = (kind) => rows.filter((r) => r.kind === kind).map((r) => r.key);
+    if (young) return [['💬 Talk Time', k('talk')], ['🖼️ Words', k('cat')], ['🔠 Letters', k('letter')]].filter(([, ks]) => ks.length);
+    const v = k('v'), g = rows.filter((r) => r.kind === 'g');
+    const out = [];
+    if (v.length === 2 && g.length === 2) out.push([`Lesson 1: Words 1 + ${g[0].label}`, [v[0], g[0].key]], [`Lesson 2: Words 2 + ${g[1].label}`, [v[1], g[1].key]]);
+    out.push(['Vocabulary only', v], ['Grammar only', g.map((r) => r.key)], ['Reading, Word Work & Writing', [...k('read'), ...k('ww'), ...k('wr')]]);
+    return out.filter(([, ks]) => ks.length);
+  }
+  function partsCard() {
+    const ps = packs();
+    const one = ps.length === 1;
+    const row = (r) => h('label', { class: 'check part-row' }, h('input', { type: 'checkbox', checked: isOn(r.key), onchange: (e) => toggle(r.key, e.target.checked) }),
+      h('span', null, h('span', { class: 'part-ic' }, r.icon), ' ', r.label, r.note ? h('span', { class: 'muted small part-note' }, r.note) : null));
+    const unitBlock = (p) => {
+      const rows = unitParts(p);
+      const letters = rows.filter((r) => r.kind === 'letter');
+      const reads = rows.filter((r) => r.kind === 'read');
+      const blocks = [];
+      let readDone = false;
+      for (const r of rows) {
+        if (r.kind === 'letter') continue;
+        if (r.kind === 'read') {
+          if (readDone) continue; readDone = true;
+          blocks.push(h('div', { class: 'part-group' }, h('div', { class: 'muted small' }, '📖 Reading (tick the texts you want)'), reads.map(row)));
+          continue;
+        }
+        blocks.push(row(r));
+      }
+      if (letters.length) blocks.push(h('div', { class: 'part-group' },
+        h('div', { class: 'row between' }, h('span', { class: 'muted small' }, '🔠 Letters (tap to choose)'),
+          h('span', { class: 'row', style: { gap: '4px' } },
+            h('button', { class: 'btn small ghost', onclick: () => { state.parts ||= new Set(allKeys()); letters.forEach((r) => state.parts.add(r.key)); toggle(letters[0].key, true); } }, 'All'),
+            h('button', { class: 'btn small ghost', onclick: () => { state.parts ||= new Set(allKeys()); letters.forEach((r) => state.parts.delete(r.key)); toggle(letters[0].key, false); } }, 'None'))),
+        h('div', { class: 'letter-pick' }, letters.map((r) => h('button', { type: 'button', class: 'tab' + (isOn(r.key) ? ' on' : ''), title: r.note, onclick: () => toggle(r.key, !isOn(r.key)) }, r.label)))));
+      return h('div', { class: 'stack', style: { gap: '6px' } }, one ? null : h('div', { style: { fontWeight: 700, marginTop: '8px' } }, `${p.emoji} ${p.label}`), blocks);
+    };
+    return h('div', { class: 'card' }, h('h3', null, one ? 'Which part of the unit?' : 'Which parts?'),
+      h('p', { class: 'muted small', style: { margin: '2px 0 8px' } }, 'In the same order as the book. Untick anything you haven’t taught yet.'),
+      h('div', { class: 'tabs', style: { marginBottom: '10px' } },
+        h('button', { class: 'tab' + (!state.parts ? ' on' : ''), onclick: () => setParts(null) }, 'Whole unit'),
+        one ? lessons(ps[0]).map(([label, keys]) => h('button', { class: 'tab' + (state.partLabel === label ? ' on' : ''), onclick: () => setParts(keys, label) }, label)) : null),
+      ps.map(unitBlock));
+  }
+  /** "Vocabulary 1 + Present Passive" for the title. */
+  function partsSummary() {
+    if (!state.parts) return '';
+    if (state.partLabel) return state.partLabel.replace(/^[^\w]+\s*/u, '');
+    const on = packs().flatMap((p) => unitParts(p)).filter((r) => isOn(r.key));
+    const names = [];
+    const letters = on.filter((r) => r.kind === 'letter').map((r) => r.label);
+    for (const r of on) {
+      const n = r.kind === 'read' ? 'Reading' : r.kind === 'ww' ? 'Word Work' : r.kind === 'letter' ? `Letters ${letters.join(' ')}` : r.label;
+      if (!names.includes(n)) names.push(n);
+    }
+    return names.join(' + ');
+  }
+
   function regenerate() {
-    state.refs = generate({ packs: packs(), grammarIds: state.grammar, counts: state.counts, seed: uid() });
+    state.refs = generate({ packs: packs(), parts: state.parts, counts: state.counts, seed: uid() });
     if (!state.titleTouched) state.title = autoTitle();
     paintRight();
   }
   const autoTitle = () => {
     const ps = packs();
-    return ps.length === 1 ? ps[0].label.replace(' · ', ': ') + (state.preset ? ` · ${PRESETS[state.preset].label}` : '') : `${young ? course.title + ' · ' : ''}Review: Units ${ps.map((p) => p.unit).join(', ')}`;
+    const part = partsSummary();
+    return ps.length === 1 ? ps[0].label.replace(' · ', ': ') + (part ? ` · ${part}` : state.preset ? ` · ${PRESETS[state.preset].label}` : '') : `${young ? course.title + ' · ' : ''}Review: Units ${ps.map((p) => p.unit).join(', ')}`;
   };
 
   function paintRight() {
@@ -133,7 +225,7 @@ export async function builderView(root, unitId, studentId) {
       h('div', { class: 'acts' },
         h('button', { class: 'btn icon small ghost move', title: 'Move up', onclick: () => move(-1) }, '↑'),
         h('button', { class: 'btn icon small ghost move', title: 'Move down', onclick: () => move(1) }, '↓'),
-        h('button', { class: 'btn icon small ghost', title: 'Swap for another question', onclick: () => { const alt = alternative(s.ref, packMap(), new Set(state.refs)); if (alt) { state.refs[i] = alt; paintRight(); } else toast('No other question of this kind'); } }, '🔄'),
+        h('button', { class: 'btn icon small ghost', title: 'Swap for another question', onclick: () => { const alt = alternative(s.ref, packMap(), new Set(state.refs), state.parts); if (alt) { state.refs[i] = alt; paintRight(); } else toast('No other question of this kind'); } }, '🔄'),
         h('button', { class: 'btn icon small ghost', title: 'Remove', onclick: () => { state.refs.splice(i, 1); paintRight(); } }, '✕')));
   }
 

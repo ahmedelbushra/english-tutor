@@ -471,3 +471,12 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .habit b { font-family: var(--display); font-size: 1.05rem; }
 .habit small { color: var(--muted); font-size: .74rem; }
 @media print { .print-report .card { border: none; } .print-report details { display: none; } }
+
+/* builder: parts of a unit */
+.part-row { display: flex; width: 100%; min-width: 0; align-items: flex-start; padding: 4px 0; }
+.part-row input { margin-top: 2px; flex: none; }
+.part-row > span { min-width: 0; flex: 1; overflow: hidden; }
+.part-note { display: block; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.part-group { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 2px; }
+.letter-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.letter-pick .tab { min-width: 44px; padding: 6px 10px; font-weight: 700; }
