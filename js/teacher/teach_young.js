@@ -20,6 +20,10 @@ export function buildYoungSlides(u, studentId, extra) {
     u.teacherTips?.length ? h('details', { class: 'card fold', style: { marginTop: '18px' } }, h('summary', null, '🧑‍🏫 Tips for you'), h('ul', null, u.teacherTips.map((t) => h('li', null, t)))) : null,
   ] });
 
+  // Same order as every We Can! unit: Talk Time → Rhythms and Sounds (chant) → Words → Phonics
+  if (u.phrases?.length) S.push({ name: 'Talk time', render: () => talk(u.phrases) });
+  if (u.chant?.lines?.length) S.push({ name: 'Chant', render: () => chant(u.chant) });
+
   for (const c of cats) {
     const words = u.words.filter((w) => w.cat === c);
     S.push({ name: c, render: () => [
@@ -39,10 +43,6 @@ export function buildYoungSlides(u, studentId, extra) {
       h('div', { class: 'y-letter', style: { fontSize: '2.4rem' } }, u.letterMode === 'lower' ? l.lower : u.letterMode === 'upper' ? l.upper : l.upper + l.lower),
       h('div', { style: { fontSize: '1.8rem' } }, l.emoji), h('div', { class: 'small' }, l.word)))),
   ] });
-
-  if (u.phrases?.length) S.push({ name: 'Talk time', render: () => talk(u.phrases) });
-
-  if (u.chant?.lines?.length) S.push({ name: 'Chant', render: () => chant(u.chant) });
 
   if (extra) S.push(...extra);
   S.push({ name: 'Finish', render: () => h('div', { class: 'center' }, h('div', { class: 'huge' }, '🌟'), h('h1', null, 'Great job!'), ar('أحسنت! عمل رائع', { fontSize: '1.6rem' }),

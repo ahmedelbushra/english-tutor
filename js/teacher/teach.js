@@ -93,27 +93,31 @@ function buildSlides(u, studentId) {
     return [h('h2', null, '💬 Warm-up: let’s talk'), list, h('div', { style: { marginTop: '18px' } }, btn)];
   } });
 
-  for (const set of [1, 2]) {
+  const wordsSlide = (set) => {
     const words = u.vocab.filter((v) => v.set === set);
-    if (!words.length) continue;
+    if (!words.length) return;
     S.push({ name: `Words ${set}`, render: () => [
       h('div', { class: 'row between' }, h('h2', null, `🔤 New words ${set === 2 ? '(part 2)' : ''}`), h('button', { class: 'btn', onclick: () => sayAll(words) }, '🔊 Say them all')),
       h('p', { class: 'lead muted' }, 'Tap a word to make it big.'),
       h('div', { class: 'vgrid' }, words.map((w) => h('div', { class: 'vcard', role: 'button', tabindex: 0, onclick: () => zoomWord(w, words) }, h('div', { class: 'em' }, w.emoji), h('div', { class: 'w' }, w.word)))),
     ] });
-  }
+  };
 
-  for (const g of u.grammar) {
+  const grammarSlides = (g) => {
     S.push({ name: g.title, render: () => [
       h('h2', null, '🧩 ', g.title),
       h('div', { class: 'rule-box' }, h('div', null, g.rule), h('div', { class: 'form-line' }, g.form)),
       h('div', { class: 'ex-list' }, g.examples.map((ex) => h('div', null, sayBtn(ex), h('span', null, highlight(ex))))),
     ] });
     S.push({ name: `${g.title}: practice`, render: () => practiceSlide(`🎯 Practice: ${g.title}`, g.items) });
-  }
-  if (u.wordWork?.items?.length) {
-    S.push({ name: u.wordWork.title, render: () => [h('h2', null, '🔧 ', u.wordWork.title), h('div', { class: 'rule-box', style: { marginBottom: '18px' } }, u.wordWork.rule), practiceSlide('', u.wordWork.items)] });
-  }
+  };
+
+  // Same order as the book: Vocabulary 1 → Grammar 1 → Vocabulary 2 → Grammar 2 → Reading → Word Work → Writing → Review.
+  // (Welcome and Goodbye units: all words first, then the grammar revision.)
+  const sets = [1, 2].filter((n) => u.vocab.some((v) => v.set === n));
+  if (sets.length === 2 && u.grammar.length === 2) { wordsSlide(1); grammarSlides(u.grammar[0]); wordsSlide(2); grammarSlides(u.grammar[1]); }
+  else { sets.forEach(wordsSlide); u.grammar.forEach(grammarSlides); }
+
   if (u.reading.length) S.push({ name: 'Reading', render: () => {
     // one slide for all texts: pick which one to read together
     const host = h('div');
@@ -126,13 +130,17 @@ function buildSlides(u, studentId) {
     show(Math.min(store.get(`reading.${u.id}`, 0), u.reading.length - 1));
     return [u.reading.length > 1 ? tabs : null, host];
   } });
-  if (u.custom.length) S.push({ name: 'My questions', render: () => practiceSlide('⭐ My questions', u.custom) });
-  S.push({ name: 'Word wheel', render: () => wheelSlide(u) });
+  if (u.wordWork?.items?.length) {
+    S.push({ name: u.wordWork.title, render: () => [h('h2', null, '🔧 ', u.wordWork.title), h('div', { class: 'rule-box', style: { marginBottom: '18px' } }, u.wordWork.rule), practiceSlide('', u.wordWork.items)] });
+  }
   for (const w of u.writing) S.push({ name: 'Writing', render: () => {
     const model = h('div', { class: 'rule-box hidden', style: { marginTop: '16px' } }, h('div', { class: 'muted small' }, 'Example answer'), w.model);
     return [h('h2', null, '✍️ Writing'), h('div', { class: 'big-q' }, w.prompt), h('p', { class: 'lead muted' }, '💡 ', w.hint, ` · at least ${w.minWords} words`),
       h('button', { class: 'btn big', 'data-reveal': '', onclick: () => model.classList.toggle('hidden') }, '👀 Show an example (R)'), model];
   } });
+  // Review (the book's “Play and answer” page)
+  if (u.custom.length) S.push({ name: 'My questions', render: () => practiceSlide('⭐ My questions', u.custom) });
+  S.push({ name: 'Word wheel', render: () => wheelSlide(u) });
   S.push({ name: 'Finish', render: () => h('div', { class: 'center' }, h('div', { class: 'huge' }, '🌟'), h('h1', null, 'Great lesson!'),
     h('p', { class: 'lead muted' }, 'Send a homework mission for this unit in one click.'), h('a', { class: 'btn primary big', href: `#/t/build/${encodeURIComponent(u.id)}/${studentId || ''}` }, '＋ Homework for this unit')) });
   return S;
