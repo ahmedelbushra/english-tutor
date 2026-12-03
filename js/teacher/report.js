@@ -2,6 +2,7 @@
 import { h, fmtDate, fmtTime, toast } from '../util.js';
 import { resolve } from '../content.js';
 import { skillsFor, SKILL_AR, skillOf, homeworksFor, parseMark } from '../students.js';
+import { outcomesLine, outcomesCard } from './outcomes.js';
 
 const LEVELS = [
   [0.9, 'Excellent', 'ممتاز', '🏆'], [0.75, 'Secure', 'متمكّن', '🌟'], [0.5, 'Developing', 'في تقدّم', '📈'], [0, 'Beginning', 'في البداية', '🌱'],
@@ -120,6 +121,7 @@ export function parentText(st, rep, lang) {
       skills.length ? `المهارات: ${skills.map((s) => `${SKILL_AR[s.k]} ${pct(s.pct)}`).join('، ')}` : '',
       top.length ? `نقاط القوة: ${top.join('، ')}` : '',
       weak.length ? `نعمل على تحسين: ${weak.join('، ')}` : '',
+      outcomesLine(rep.outcomes, 'ar'),
       `الواجبات: أنجز ${rep.habits.done} من ${rep.habits.sent}`,
       rep.direction === 'up' ? 'الأداء يتحسّن في الفترة الأخيرة 👏' : '',
       weak.length ? `في الدروس القادمة سنركّز على: ${weak[0]}.` : 'سنواصل التقدّم إلى الوحدة التالية.',
@@ -132,6 +134,7 @@ export function parentText(st, rep, lang) {
     skills.length ? `Skills: ${skills.map((s) => `${s.label} ${pct(s.pct)}`).join(', ')}` : '',
     top.length ? `Strong at: ${top.join(', ')}` : '',
     weak.length ? `Working on: ${weak.join(', ')}` : '',
+    outcomesLine(rep.outcomes, 'en'),
     `Homework: ${rep.habits.done} of ${rep.habits.sent} done`,
     rep.direction === 'up' ? 'Scores are improving lately 👏' : '',
     weak.length ? `Next lessons: we will focus on ${weak[0]}.` : 'Next lessons: we will move on to the next unit.',
@@ -167,5 +170,6 @@ export function printView(root, st, rep) {
       reportCard(st, rep, () => {}),
       h('div', { class: 'grid two' },
         h('div', { class: 'msg-preview', style: { maxHeight: 'none' } }, parentText(st, rep, 'en')),
-        h('div', { class: 'msg-preview', dir: 'rtl', style: { maxHeight: 'none' } }, parentText(st, rep, 'ar'))))));
+        h('div', { class: 'msg-preview', dir: 'rtl', style: { maxHeight: 'none' } }, parentText(st, rep, 'ar')))),
+    rep.outcomes ? h('div', { style: { marginTop: '14px' } }, outcomesCard(st, rep.outcomes, { readOnly: true })) : null));
 }

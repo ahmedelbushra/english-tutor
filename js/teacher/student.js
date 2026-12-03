@@ -2,15 +2,21 @@
 import { h, fmtDate, toast } from '../util.js';
 import { loadAll, loadCourses } from '../content.js';
 import { computeReport, reportCard, parentModal, printView } from './report.js';
+import { loadOutcomes, computeOutcomes, outcomesCard } from './outcomes.js';
 import { getStudent, saveStudent, newStudent, addNote, resultsFor, homeworksFor, mastery, SKILLS, AVATARS, hwStatus, statusBadge } from '../students.js';
 
 export async function studentView(root, id, sub) {
   const st = getStudent(id);
   if (!st) return root.replaceChildren(h('div', { class: 'page narrow' }, h('div', { class: 'card empty' }, h('span', { class: 'big-emoji' }, '🔭'), h('p', null, 'This student isn’t in your studio on this device.'), h('a', { class: 'btn', href: '#/t' }, 'Back to studio'))));
   const units = (await loadAll(st.course)).filter(Boolean);
+  // older students: level left at the default "Grade 6" while the book is Grade 1 → follow the book
+  const bookLevel = units[0]?.course.level;
+  if (bookLevel && (!st.level || (st.level === 'Grade 6' && bookLevel !== 'Grade 6'))) { st.level = bookLevel; saveStudent(st); }
   const res = resultsFor(id);
   const m = mastery(res);
   const rep = computeReport(st, res, units);
+  const oc = computeOutcomes(st, res, units, await loadOutcomes(units[0]?.course));
+  rep.outcomes = oc;
   if (sub === 'print') return printView(root, st, rep);
   const hws = homeworksFor(id);
   const unitById = Object.fromEntries(units.map((u) => [u.id, u]));
@@ -70,6 +76,7 @@ export async function studentView(root, id, sub) {
           (st.notes || []).length ? h('div', { class: 'stack' }, st.notes.slice(0, 20).map((n) => h('div', { class: 'note' },
             h('div', { class: 'when' }, fmtDate(n.at), n.unit && unitById[n.unit] ? ` · ${unitById[n.unit].label}` : ''), h('div', { style: { whiteSpace: 'pre-wrap' } }, n.text))))
             : h('p', { class: 'muted small', style: { margin: 0 } }, 'Notes you write here (or during a lesson) appear in this list.')))),
+    oc ? h('div', { style: { marginTop: '18px' } }, outcomesCard(st, oc, { onChange: () => { const y = scrollY; studentView(root, id).then(() => scrollTo(0, y)); } })) : null,
   ));
 }
 
@@ -86,6 +93,8 @@ export async function studentForm(st = null) {
   const level = h('input', { type: 'text', value: st?.level || 'Grade 6', placeholder: 'e.g. Grade 6' });
   const goal = h('input', { type: 'text', value: st?.goal || '', placeholder: 'e.g. Confident speaking, pass final exams' });
   const course = h('select', null, courses.map((c) => h('option', { value: c.id, selected: (st?.course || 'tg3') === c.id }, `${c.emoji} ${c.title} (${c.level})`)));
+  // the level follows the book unless the tutor typed something else
+  course.onchange = () => { const lv = courses.map((c) => c.level); if (!level.value.trim() || lv.includes(level.value.trim())) level.value = courses.find((c) => c.id === course.value)?.level || level.value; };
   const pick = h('div', { class: 'avatar-pick' });
   const paintPick = () => pick.replaceChildren(...AVATARS.map((a) => h('button', { type: 'button', class: a === emoji ? 'on' : '', 'aria-label': a, onclick: () => { emoji = a; paintPick(); } }, a)));
   paintPick();

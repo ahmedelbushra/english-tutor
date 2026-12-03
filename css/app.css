@@ -480,3 +480,23 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .part-group { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 2px; }
 .letter-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .letter-pick .tab { min-width: 44px; padding: 6px 10px; font-weight: 700; }
+
+/* Ministry end-of-year outcomes */
+.oc-sum { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: var(--brand-soft); }
+.oc-big { font-family: Unbounded, Lexend, sans-serif; font-size: 1.5rem; }
+.oc-area { margin-top: 12px; }
+.oc-area > summary { cursor: pointer; padding: 6px 0; }
+.oc-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+.oc-code { flex: none; font-weight: 700; font-size: .8rem; padding: 3px 8px; border-radius: 8px; background: var(--track); min-width: 52px; text-align: center; }
+.oc-row.hi .oc-code { background: var(--good-soft); color: var(--good); }
+.oc-row.mid .oc-code { background: color-mix(in srgb, #f5a524 22%, transparent); }
+.oc-row.lo .oc-code { background: var(--bad-soft); color: var(--bad); }
+.oc-txt { flex: 1; min-width: 0; }
+.oc-min { display: inline-block; margin-inline-start: 8px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: .72rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--brand); color: var(--brand); vertical-align: middle; }
+.oc-btns { display: flex; gap: 4px; flex: none; }
+.oc-btns .btn { opacity: .45; }
+.oc-btns .btn.auto { opacity: .8; }
+.oc-btns .btn.on { opacity: 1; border-color: var(--brand); background: var(--brand-soft); }
+.oc-ic { flex: none; }
+@media (max-width: 560px) { .oc-row { flex-wrap: wrap; } .oc-txt { flex: 1 1 calc(100% - 76px); } .oc-btns { margin-left: 64px; } }
+@media print { .oc-area { break-inside: auto; } .oc-row { break-inside: avoid; } }

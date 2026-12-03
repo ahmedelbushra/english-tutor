@@ -2,6 +2,7 @@
 import { h, shuffle } from '../util.js';
 import { speak, stopSpeaking } from '../tts.js';
 import { chime } from '../young.js';
+import { loadOutcomes, unitOutcomes } from './outcomes.js';
 
 const say = (text) => h('button', { class: 'say', type: 'button', 'aria-label': 'Listen', onclick: (e) => { e.stopPropagation(); speak(text); } }, '🔊');
 const ar = (text, style) => h('div', { class: 'y-ar', dir: 'rtl', lang: 'ar', style }, text);
@@ -18,6 +19,7 @@ export function buildYoungSlides(u, studentId, extra) {
     h('h2', null, '🎯 Today I can…'),
     h('div', { class: 'ex-list' }, u.goals.map((g, i) => h('div', null, h('span', null, '⭐'), h('div', null, h('div', null, g), ar(u.goalsAr[i], { fontSize: '1rem' }))))),
     u.teacherTips?.length ? h('details', { class: 'card fold', style: { marginTop: '18px' } }, h('summary', null, '🧑‍🏫 Tips for you'), h('ul', null, u.teacherTips.map((t) => h('li', null, t)))) : null,
+    ministryGoals(u),
   ] });
 
   // Same order as every We Can! unit: Talk Time → Rhythms and Sounds (chant) → Words → Phonics
@@ -127,4 +129,16 @@ function chant(c) {
   };
   return [h('div', { class: 'row between' }, h('h2', null, '🎵 ', c.title), h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: play }, '▶ Chant together'), h('button', { class: 'btn', onclick: () => { stopSpeaking(); lines.forEach((l) => l.classList.remove('on')); } }, '■ Stop'))),
     h('p', { class: 'lead muted' }, 'Clap and do the actions while you chant.'), h('div', { class: 'stack' }, lines)];
+}
+
+/** The Ministry end-of-year outcomes this unit works on (filled in once the list loads). */
+function ministryGoals(u) {
+  const box = h('details', { class: 'card fold', style: { marginTop: '12px' } });
+  loadOutcomes(u.course).then((data) => {
+    const list = unitOutcomes(data, u.file);
+    if (!list.length) return box.remove();
+    box.replaceChildren(h('summary', null, `🏛️ Ministry goals in this unit (${list.length})`),
+      h('ul', null, list.map((it) => h('li', null, h('b', null, it.code), ' ', it.text, it.min ? h('span', { class: 'oc-min' }, 'الحد الأدنى') : null))));
+  });
+  return box;
 }

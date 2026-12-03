@@ -18,6 +18,7 @@
     "emoji": "🎈",
     "color": "#f76707",
     "dir": "content/g1",
+    "outcomes": "outcomes.json",
     "units": ["u0", "u1", "u2", "u3", "u4", "u5"],
     "about": "Grade 1 English (Saudi MoE), Part 1. Picture words, Talk Time phrases, the alphabet and letter sounds A–J, all with audio."
   }
