@@ -25,7 +25,9 @@ LETTER_NAMES = {'A': 'ay', 'B': 'bee', 'C': 'see', 'D': 'dee', 'E': 'ee', 'F': '
 # Fixed English instructions spoken in Grade 1 activities (must match js/young.js INSTR keys' text).
 YOUNG_INSTRUCTIONS = ['Listen and tap.', 'Listen and tap the picture.', 'Look and listen.', 'Tap the first letter.', 'Which letter?',
                       'How many?', 'Count and tap.', 'Trace the letter.', 'Match the big and small letters.', 'Listen and choose the answer.',
-                      'Great job!', 'Well done!', 'Try again.', 'Excellent!', 'Let’s learn new words.', 'Tap the picture to hear it.']
+                      'Great job!', 'Well done!', 'Try again.', 'Excellent!', 'Let’s learn new words.', 'Tap the picture to hear it.',
+                      'Listen. Which letter does it start with?', 'Read and tap the picture.', 'Find the missing letter.', 'Spell the word.',
+                      'Listen. Is it a question?', 'Which one is written correctly?']
 
 
 def norm(text):

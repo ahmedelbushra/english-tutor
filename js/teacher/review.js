@@ -168,8 +168,8 @@ function mistakeSlide(m, i, n, packs) {
       }
       default: {
         if (step.unit.young) {
-          const pic = it.word?.emoji || it.letter?.emoji || it.phrase?.emoji || '⭐';
-          const sound = it.word?.word || (it.letter ? `${it.letter.upper} is for ${it.letter.word}.` : it.phrase?.q);
+          const pic = it.word?.emoji || it.letter?.emoji || it.phrase?.emoji || (it.text ? '💬' : '⭐');
+          const sound = it.word?.word || (it.letter ? `${it.letter.upper} is for ${it.letter.word}.` : it.phrase?.q || it.text);
           body = [h('div', { class: 'huge', style: { fontSize: 'clamp(3rem, 9vw, 6rem)' } }, pic),
             h('div', { class: 'big-q' }, kindLabel(step.kind), ' ', sound ? h('button', { class: 'btn', onclick: () => speak(sound) }, '🔊') : null), theirs(d.g)];
           show(correct(youngAnswer(step)));

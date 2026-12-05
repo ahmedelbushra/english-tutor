@@ -97,6 +97,7 @@ const KIND_LABEL = {
   // young learners (Grade 1)
   ylisten: 'Listen and tap', ypic: 'Look and choose', yletter: 'First letter', yname: 'Find the letter', ymatch: 'Big and small letters',
   ytrace: 'Trace the letter', ycount: 'Count', yphrase: 'Talk time', yflash: 'New words',
+  ysound: 'Hear the first letter', yread: 'Read and tap', ymissing: 'Missing letter', ybuild: 'Spell the word', yintone: 'Question or not?', ycaps: 'Write it right',
 };
 export const kindLabel = (k) => KIND_LABEL[k] || k;
 
@@ -147,12 +148,15 @@ export function resolve(ref, packs, extra = {}) {
 /**
  * Young-learner refs:  lw.<w> listen & tap · pw.<w> picture → word · lt.<l> first letter · ln.<l> letter name
  * ul.<l-l-l> big/small match · tr.<l> trace · ct.<w> count · ph.<p> phrase answer · fl.<w-w-w> word cards
+ * sd.<l> hear the first letter · rw.<w> read and tap · mw.<w> missing letter · bw.<w> spell the word
+ * qs.<s> question or not (s = index in sentences()) · cp.<s> capital letter and full stop
  * Options are chosen deterministically from the ref, so a link always shows the same question.
  */
 function resolveYoung(ref, p, part, rest, base) {
   const r = rng(hashStr(ref));
   const W = p.words || [], L = p.letters || [], P = p.phrases || [];
-  const sec = { lw: 'Words', pw: 'Words', fl: 'Words', ct: 'Numbers', lt: 'Letters & sounds', ln: 'Letters & sounds', ul: 'Letters & sounds', tr: 'Tracing', ph: 'Talk time' }[part];
+  const sec = { lw: 'Words', pw: 'Words', fl: 'Words', ct: 'Numbers', lt: 'Letters & sounds', ln: 'Letters & sounds', ul: 'Letters & sounds', tr: 'Tracing', ph: 'Talk time',
+    sd: 'Letters & sounds', rw: 'Reading', mw: 'Spelling', bw: 'Spelling', qs: 'Talk time', cp: 'Writing' }[part];
   const pickOthers = (pool, item, n) => shuffle(pool.filter((x) => x !== item), r).slice(0, n);
   const i = Number(rest);
   switch (part) {
@@ -181,9 +185,62 @@ function resolveYoung(ref, p, part, rest, base) {
       const others = shuffle(P.filter((y) => y !== x && y.a && y.a !== x.a), r).slice(0, 2);
       return { ...base, kind: 'yphrase', section: sec, item: { phrase: x, options: shuffle([x, ...others], r) } };
     }
+    case 'sd': {
+      const l = L[i]; if (!l) return null;
+      const mk = (c) => L.find((x) => x.upper === c) || { upper: c, lower: c.toLowerCase() };
+      const near = (CONFUSE[l.upper] || '').split('').filter(Boolean);
+      const rest = shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((c) => c !== l.upper && !near.includes(c)), r);
+      const others = [...near, ...rest].slice(0, 2).map(mk);
+      return { ...base, kind: 'ysound', section: sec, item: { letter: l, mode: p.letterMode, options: shuffle([l, ...others], r) } };
+    }
+    case 'rw': {
+      const w = W[i]; if (!w || !readable(w.word)) return null;
+      const others = shuffle(W.filter((x) => x !== w && x.emoji !== w.emoji && readable(x.word)), r).slice(0, 3);
+      return { ...base, kind: 'yread', section: sec, item: { word: w, options: shuffle([w, ...others], r) } };
+    }
+    case 'mw': {
+      const w = W[i]; if (!w || !spellable(w.word)) return null;
+      const pos = Math.floor(r() * w.word.length);
+      const c = w.word[pos], lower = c === c.toLowerCase();
+      const near = (CONFUSE[c.toUpperCase()] || '').split('').filter(Boolean);
+      const pool = [...near, ...shuffle('ABCDEFGHIJKLMNOPRSTUVWY'.split(''), r)].filter((x, k, a) => x !== c.toUpperCase() && a.indexOf(x) === k).slice(0, 2);
+      return { ...base, kind: 'ymissing', section: sec, item: { word: w, pos, options: shuffle([c, ...pool.map((x) => (lower ? x.toLowerCase() : x))], r) } };
+    }
+    case 'bw': {
+      const w = W[i]; if (!w || !spellable(w.word)) return null;
+      let t = shuffle([...w.word], r);
+      for (let k = 0; k < 5 && t.join('') === w.word; k++) t = shuffle(t, r);
+      return { ...base, kind: 'ybuild', section: sec, item: { word: w, tiles: t } };
+    }
+    case 'qs': {
+      const text = sentences(p)[i]; if (!text) return null;
+      return { ...base, kind: 'yintone', section: sec, item: { text } };
+    }
+    case 'cp': {
+      const text = sentences(p)[i]; if (!text || !capsOk(text)) return null;
+      const body = text.replace(/[.?!]\s*$/, ''), end = text.trim().slice(-1);
+      const variants = [text[0].toLowerCase() + text.slice(1), body, body + (end === '?' ? '.' : '?')].filter((v) => v !== text);
+      return { ...base, kind: 'ycaps', section: sec, item: { text, options: shuffle([text, ...shuffle(variants, r).slice(0, 2)], r) } };
+    }
   }
   return null;
 }
+
+/** Letters children mix up (by look or sound): used for wrong choices. */
+const CONFUSE = { B: 'PD', P: 'BQ', D: 'BP', F: 'VP', V: 'FW', M: 'NW', N: 'MH', C: 'KS', K: 'CG', G: 'JC', J: 'GI', S: 'ZC', Z: 'S', T: 'DF', E: 'IA', I: 'EL', A: 'EO', O: 'UQ', U: 'OV', W: 'VM', H: 'NK', L: 'IT', R: 'LP', Q: 'OP', X: 'KZ', Y: 'VI' };
+/** Short single words that a Grade 1 child can spell from tiles. */
+export const spellable = (word) => /^[A-Za-z]{2,6}$/.test(word);
+/** A picture word to read (not a greeting or phrase like “Hi.” or “Thank you.”). */
+export const readable = (word) => /^[A-Za-z][A-Za-z -]*$/.test(word) && word.split(' ').length <= 2;
+/** Every sentence of a young unit (Talk Time questions and answers), in book order, without repeats. */
+export function sentences(p) {
+  if (p._sentences) return p._sentences;
+  const out = [];
+  for (const x of p.phrases || []) for (const s of [x.q, x.a]) if (s && /[.?!]\s*$/.test(s) && /[a-z]/i.test(s) && !out.includes(s)) out.push(s);
+  return (p._sentences = out);
+}
+/** Good for the capital-letter / full-stop task: starts with a capital, ends with . or ?, not too long. */
+export const capsOk = (s) => /^[A-Z]/.test(s) && /[.?]$/.test(s.trim()) && s.length <= 34 && s.split(' ').length >= 2;
 
 /** Short one-line description of a step (for builder lists and result analysis). */
 export function describe(step) {
@@ -208,6 +265,12 @@ export function describe(step) {
     case 'ymatch': return it.letters.map((l) => l.upper + l.lower).join(' ');
     case 'yphrase': return `${it.phrase.q} → ${it.phrase.a}`;
     case 'yflash': return it.words.map((w) => w.word).join(', ');
+    case 'ysound': return `Hear “${it.letter.word}”: first letter ${it.letter.upper}`;
+    case 'yread': return `Read “${it.word.word}”`;
+    case 'ymissing': return `${it.word.word.slice(0, it.pos)}_${it.word.word.slice(it.pos + 1)} (${it.word.word})`;
+    case 'ybuild': return `Spell “${it.word.word}”`;
+    case 'yintone': return `${it.text} · question or not?`;
+    case 'ycaps': return `Write it right: ${it.text}`;
     case 'spell': return `Spell “${it.word.word}”`;
     default: return step.ref;
   }

@@ -47,7 +47,7 @@ export async function builderView(root, unitId, studentId) {
     const core = all.filter((u) => u.unit > 0 && u.unit < 9);
     state.units = new Set(core.map((u) => u.id));
     state.parts = null; state.partLabel = ''; state.preset = '';
-    state.counts = young ? { words: 6, counting: 1, letters: 5, tracing: 1, phrases: 3, flash: false }
+    state.counts = young ? { phrases: 3, words: 5, counting: 1, letters: 5, reading: 3, tracing: 1, spelling: 3, flash: false }
       : { vocab: 4, grammar: core.reduce((a, u) => a + u.grammar.length, 0), reading: 1, wordWork: 0, writing: 0, flash: false };
     state.title = 'Placement check'; state.titleTouched = true;
   };
@@ -92,7 +92,7 @@ export async function builderView(root, unitId, studentId) {
 
 
   // ---- which part of the unit (book order) ----
-  const DEFAULTS = young ? { words: 6, counting: 2, letters: 4, tracing: 2, phrases: 3 } : { vocab: 5, grammar: 10, wordWork: 3, reading: 1, writing: 1 };
+  const DEFAULTS = young ? { phrases: 3, words: 5, counting: 2, letters: 4, reading: 2, tracing: 2, spelling: 2 } : { vocab: 5, grammar: 10, wordWork: 3, reading: 1, writing: 1 };
   const isOn = (key) => !state.parts || state.parts.has(key);
   const allKeys = () => packs().flatMap((p) => unitParts(p).map((r) => r.key));
   /** Which counters have something to draw from with the current parts. */
@@ -102,7 +102,8 @@ export async function builderView(root, unitId, studentId) {
     if (young) {
       const cats = on.filter((r) => r.kind === 'cat').map((r) => r.p.words.filter((w) => w.cat === r.label));
       return { words: cats.some((ws) => ws.some((w) => !(w.count >= 1))), counting: cats.some((ws) => ws.some((w) => w.count >= 1)),
-        letters: has('letter'), tracing: has('letter'), phrases: has('talk') };
+        letters: has('letter'), tracing: has('letter'), phrases: has('talk'), reading: cats.length > 0 || has('talk'),
+        spelling: cats.some((ws) => ws.some((w) => /^[A-Za-z]{2,6}$/.test(w.word))) };
     }
     return { vocab: has('v'), grammar: has('g') || has('custom'), wordWork: has('ww'), reading: has('read'), writing: has('wr') };
   }

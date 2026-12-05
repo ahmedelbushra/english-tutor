@@ -32,8 +32,8 @@ export function computeOutcomes(st, results, units, data) {
     const p = packOf(uKey);
     const unit = uKey.includes(':') ? uKey.split(':')[1] : uKey;
     const ids = idx.split('-').map(Number).filter((n) => !Number.isNaN(n));
-    const cats = ['lw', 'pw', 'ct', 'fl'].includes(part) ? ids.map((i) => p?.words?.[i]?.cat).filter(Boolean) : [];
-    const letters = ['lt', 'ln', 'ul', 'tr'].includes(part) ? ids.map((i) => p?.letters?.[i]?.upper).filter(Boolean) : [];
+    const cats = ['lw', 'pw', 'ct', 'fl', 'rw', 'mw', 'bw'].includes(part) ? ids.map((i) => p?.words?.[i]?.cat).filter(Boolean) : [];
+    const letters = ['lt', 'ln', 'ul', 'tr', 'sd'].includes(part) ? ids.map((i) => p?.letters?.[i]?.upper).filter(Boolean) : [];
     return { part, unit, cats, letters, s };
   });
   const matches = (f, e) => e.parts.includes(f.part) && (!e.units || e.units.includes(f.unit))

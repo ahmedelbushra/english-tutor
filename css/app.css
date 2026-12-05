@@ -500,3 +500,14 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .oc-ic { flex: none; }
 @media (max-width: 560px) { .oc-row { flex-wrap: wrap; } .oc-txt { flex: 1 1 calc(100% - 76px); } .oc-btns { margin-left: 64px; } }
 @media print { .oc-area { break-inside: auto; } .oc-row { break-inside: avoid; } }
+
+/* Grade 1: reading, spelling, writing activities */
+.y-readword { font-family: Lexend, sans-serif; font-size: clamp(2.4rem, 9vw, 3.4rem); font-weight: 700; letter-spacing: .03em; padding: 6px 22px; border-radius: 18px; background: var(--surface-solid); border: 2px dashed var(--line); }
+.y-gapword { font-size: 2rem; letter-spacing: .14em; font-family: Lexend, sans-serif; }
+.y-slots { display: flex; justify-content: center; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+.y-slot { width: 52px; height: 60px; border-radius: 14px; border: 2px dashed var(--line); background: var(--surface-solid); font: 700 1.8rem Lexend, sans-serif; color: inherit; cursor: pointer; }
+.y-slot.full { border-style: solid; border-color: var(--unit, var(--brand)); }
+.y-slot.right { border-color: var(--good); background: var(--good-soft); }
+.y-slot.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.y-bank { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.y-bank .y-tile { width: 64px; min-height: 64px; }

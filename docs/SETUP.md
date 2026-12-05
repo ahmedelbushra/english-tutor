@@ -26,8 +26,12 @@ Choose **We Can! 1** as the book when you add the student. Everything adapts:
 - **Teach** shows big picture slides: word cards (tap to hear, Arabic meaning), a *listen and point* game,
   counting, the letter wall, Talk Time speech bubbles and the unit chant (lines light up as they play).
 - **Homework** uses picture-and-sound activities only, so no reading is needed: listen and tap,
-  first letter, which letter, big/small letter match, **trace the letter** with a finger, counting and
-  Talk Time answers. Every instruction is spoken and shown in English and Arabic, so a parent can help.
+  first letter, which letter, big/small letter match, **trace the letter** with a finger, counting,
+  Talk Time answers, *question or not?* (intonation), *hear the first letter* (b/p, f/v), *read and tap*,
+  *write it right* (capital letter and full stop), *missing letter* and *spell the word*. Homework follows the
+  book's order: Talk Time → Words → Letters → Reading → Tracing → Spelling.
+- **Ministry goals (7/4):** every Grade 1 student has the 35 end-of-year outcomes from the book (p. 58).
+  22 of them fill in from homework; tick the others after a lesson. Every instruction is spoken and shown in English and Arabic, so a parent can help.
 
 ## Understanding your student
 
