@@ -511,3 +511,6 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 .y-slot.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .y-bank { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .y-bank .y-tile { width: 64px; min-height: 64px; }
+
+.goal-check { max-width: 720px; margin: 18px auto; }
+.goal-check .check { padding: 6px 4px; font-size: 1.05rem; }

@@ -44,6 +44,17 @@ The student's page has an **Ability report**:
 - **🧭 Placement check** (in the homework builder): one mixed homework across all units for a new student,
   which shows where to start.
 
+## Goals checklists (both grades)
+
+Each student's page has a goals card that fills in from homework, and you tick what only you can see:
+- **Grade 1:** the Ministry's 35 end-of-year outcomes (7/4, *We Can! 1* p. 58), with the 25 minimum ones
+  marked الحد الأدنى. 22 fill in from homework.
+- **Grade 6:** the workbook's end-of-unit "I can…" self-check (6 goals × 8 units, e.g. p. 135). Words, grammar
+  and reading fill in from homework, writing from your marks, and you tick listening and speaking.
+  The same list appears on the Teach **Finish** slide to check together, as the book does.
+
+The parent report and the printable report include the goals line.
+
 ## The voice and offline use
 
 Words and sentences play a **recorded natural voice** (the same on every device). On a phone or computer,

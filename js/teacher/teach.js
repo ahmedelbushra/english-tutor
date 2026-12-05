@@ -5,6 +5,7 @@ import { speak, stopSpeaking } from '../tts.js';
 import { sayBtn } from '../exercises.js';
 import { getStudent, saveStudent, addNote } from '../students.js';
 import { buildYoungSlides } from './teach_young.js';
+import { loadOutcomes, unitOutcomes } from './outcomes.js';
 
 export async function teachView(root, unitId, studentId) {
   const u = await loadUnit(unitId);
@@ -142,6 +143,7 @@ function buildSlides(u, studentId) {
   if (u.custom.length) S.push({ name: 'My questions', render: () => practiceSlide('⭐ My questions', u.custom) });
   S.push({ name: 'Word wheel', render: () => wheelSlide(u) });
   S.push({ name: 'Finish', render: () => h('div', { class: 'center' }, h('div', { class: 'huge' }, '🌟'), h('h1', null, 'Great lesson!'),
+    unitGoals(u),
     h('p', { class: 'lead muted' }, 'Send a homework mission for this unit in one click.'), h('a', { class: 'btn primary big', href: `#/t/build/${encodeURIComponent(u.id)}/${studentId || ''}` }, '＋ Homework for this unit')) });
   return S;
 }
@@ -310,4 +312,16 @@ export function notesTool(student, u) {
   return h('div', { class: 'stack', style: { marginTop: '10px' } }, ta,
     student ? h('button', { class: 'btn primary', style: { width: '100%' }, onclick: () => { if (!ta.value.trim()) return; addNote(student.id, ta.value, u.id); store.del(key); ta.value = ''; ta.placeholder = '✅ Saved to ' + student.name + '’s notes'; } }, `Save to ${student.name}’s notes`)
       : h('p', { class: 'muted small', style: { margin: 0 } }, 'Open Teach from a student’s page to save notes to their profile. This draft stays on this device.'));
+}
+
+/** The workbook's end-of-unit self-check ("I can…"), as in the book: read it together and colour in. */
+function unitGoals(u) {
+  const box = h('div', { class: 'goal-check' });
+  loadOutcomes(u.course).then((data) => {
+    const list = unitOutcomes(data, u.file);
+    if (!list.length) return box.remove();
+    box.replaceChildren(h('h3', null, '🏁 Check together: can you…?'),
+      h('div', { class: 'ex-list', style: { textAlign: 'left' } }, list.map((it) => h('label', { class: 'check' }, h('input', { type: 'checkbox' }), h('span', null, it.text)))));
+  });
+  return box;
 }
