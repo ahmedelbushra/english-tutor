@@ -299,6 +299,311 @@
           "correct": false,
           "answer": "My sister goes to school by taxi.",
           "explanation": "With he / she / it in the simple present, add -s or -es: goes."
+        },
+        {
+          "type": "mc",
+          "prompt": "Hassan ___ football every Thursday afternoon.",
+          "options": [
+            "plays",
+            "is playing",
+            "play"
+          ],
+          "answer": "plays",
+          "explanation": "“Every Thursday” is a habit, so we use the simple present. He → plays."
+        },
+        {
+          "type": "mc",
+          "prompt": "Listen! Someone ___ at the door.",
+          "options": [
+            "is knocking",
+            "knocks",
+            "knock"
+          ],
+          "answer": "is knocking",
+          "explanation": "“Listen!” tells us it is happening now: is + knocking."
+        },
+        {
+          "type": "mc",
+          "prompt": "Water ___ at 100 degrees.",
+          "options": [
+            "boils",
+            "is boiling",
+            "boil"
+          ],
+          "answer": "boils",
+          "explanation": "This is a fact that is always true, so we use the simple present."
+        },
+        {
+          "type": "mc",
+          "prompt": "Ali can't come to the phone. He ___ a shower.",
+          "options": [
+            "is having",
+            "has",
+            "have"
+          ],
+          "answer": "is having",
+          "explanation": "He is in the shower at this moment, so we use the present progressive."
+        },
+        {
+          "type": "mc",
+          "prompt": "How often ___ you visit your grandparents?",
+          "options": [
+            "do",
+            "are",
+            "does"
+          ],
+          "answer": "do",
+          "explanation": "Questions about habits use do / does. With you → do."
+        },
+        {
+          "type": "mc",
+          "prompt": "Yousef ___ the answer. He is very clever.",
+          "options": [
+            "knows",
+            "is knowing",
+            "know"
+          ],
+          "answer": "knows",
+          "explanation": "“Know” is a thinking verb. We don't usually use it with -ing."
+        },
+        {
+          "type": "gap",
+          "prompt": "My father ___ to work at seven o'clock every morning.",
+          "hint": "(drive)",
+          "answer": [
+            "drives"
+          ],
+          "explanation": "Every morning = a habit. He → drives (add -s)."
+        },
+        {
+          "type": "gap",
+          "prompt": "Look! The boys ___ a sandcastle on the beach.",
+          "hint": "(build)",
+          "answer": [
+            "are building",
+            "'re building"
+          ],
+          "explanation": "“Look!” = now. The boys → are building."
+        },
+        {
+          "type": "gap",
+          "prompt": "Omar ___ coffee. He prefers juice.",
+          "hint": "(not / like)",
+          "answer": [
+            "does not like",
+            "doesn't like"
+          ],
+          "explanation": "Simple present negative with he: does not (doesn't) + like. No -s on like!"
+        },
+        {
+          "type": "gap",
+          "prompt": "Quiet, please! I ___ for my test.",
+          "hint": "(study)",
+          "answer": [
+            "am studying",
+            "'m studying"
+          ],
+          "explanation": "It is happening now. I → am studying."
+        },
+        {
+          "type": "gap",
+          "prompt": "Where ___ your cousin live?",
+          "hint": "(do / does)",
+          "answer": [
+            "does"
+          ],
+          "explanation": "Your cousin = he / she, so we use does. The verb stays live (no -s)."
+        },
+        {
+          "type": "gap",
+          "prompt": "It ___ right now, so take your umbrella.",
+          "hint": "(rain)",
+          "answer": [
+            "is raining",
+            "'s raining"
+          ],
+          "explanation": "“Right now” = present progressive: is raining."
+        },
+        {
+          "type": "gap",
+          "prompt": "The sun ___ in the east.",
+          "hint": "(rise)",
+          "answer": [
+            "rises"
+          ],
+          "explanation": "A fact that is always true: the sun → rises."
+        },
+        {
+          "type": "order",
+          "answer": "Khalid is reading a comic in his room.",
+          "explanation": "Present progressive: subject + is + verb-ing + the rest.",
+          "alt": [
+            "In his room, Khalid is reading a comic.",
+            "In his room Khalid is reading a comic."
+          ]
+        },
+        {
+          "type": "order",
+          "answer": "We usually have dinner at eight o'clock.",
+          "explanation": "Usually goes before the main verb: We usually have …"
+        },
+        {
+          "type": "order",
+          "answer": "Are you listening to me now?",
+          "explanation": "Questions in the present progressive start with am / is / are."
+        },
+        {
+          "type": "order",
+          "answer": "My brother doesn't watch TV in the morning.",
+          "explanation": "Negative: doesn't + verb (no -s).",
+          "alt": [
+            "In the morning, my brother doesn't watch TV.",
+            "In the morning my brother doesn't watch TV."
+          ]
+        },
+        {
+          "type": "transform",
+          "instruction": "Make it negative.",
+          "prompt": "Hassan plays tennis on Mondays.",
+          "answer": [
+            "Hassan does not play tennis on Mondays.",
+            "Hassan doesn't play tennis on Mondays."
+          ],
+          "explanation": "plays → does not (doesn't) play. The -s moves to does."
+        },
+        {
+          "type": "transform",
+          "instruction": "Make it a question.",
+          "prompt": "They are watching the match.",
+          "answer": [
+            "Are they watching the match?"
+          ],
+          "explanation": "Move are to the start: Are they watching …?"
+        },
+        {
+          "type": "transform",
+          "instruction": "Change it to the present progressive. Add “right now” at the end.",
+          "prompt": "My uncle washes his car.",
+          "answer": [
+            "My uncle is washing his car right now.",
+            "My uncle's washing his car right now."
+          ],
+          "explanation": "washes → is washing for an action happening now."
+        },
+        {
+          "type": "fix",
+          "sentence": "Fahad is going to school by bus every day.",
+          "correct": false,
+          "answer": "Fahad goes to school by bus every day.",
+          "explanation": "“Every day” is a habit, so we use the simple present: goes."
+        },
+        {
+          "type": "fix",
+          "sentence": "My sister doesn't likes carrots.",
+          "correct": false,
+          "answer": "My sister doesn't like carrots.",
+          "explanation": "After doesn't, the verb has no -s: doesn't like."
+        },
+        {
+          "type": "fix",
+          "sentence": "Look! The cat is climbing the tree.",
+          "correct": true,
+          "answer": "Look! The cat is climbing the tree.",
+          "explanation": "Correct! “Look!” shows it is happening now."
+        },
+        {
+          "type": "fix",
+          "sentence": "I am understanding the lesson now.",
+          "correct": false,
+          "answer": "I understand the lesson now.",
+          "explanation": "“Understand” is a thinking verb, so we use the simple present, even with now."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Present simple",
+          "emoji": "🔁",
+          "color": "#0ca678",
+          "use": [
+            "Habits and routines: things we do again and again.",
+            "Facts: things that are always true.",
+            "Feelings and thinking verbs: like, love, want, know, understand, need."
+          ],
+          "form": [
+            [
+              "➕",
+              "I / you / we / they play.  ·  He / she / it plays."
+            ],
+            [
+              "➖",
+              "I don't play.  ·  He doesn't play."
+            ],
+            [
+              "❓",
+              "Do you play?  ·  Does he play?"
+            ]
+          ],
+          "words": [
+            "every day",
+            "usually",
+            "always",
+            "often",
+            "sometimes",
+            "never",
+            "on Fridays",
+            "in the morning"
+          ],
+          "examples": [
+            "Hassan plays football every Thursday.",
+            "Water boils at 100 degrees.",
+            "My brother doesn't drink coffee.",
+            "Do you like chess?"
+          ],
+          "tips": [
+            "He / she / it: add -s (plays), -es after s, sh, ch, x, o (watches, goes), consonant + y → -ies (studies).",
+            "After does / doesn't, the verb has no -s: Does he play? He doesn't play."
+          ]
+        },
+        {
+          "title": "Present progressive",
+          "emoji": "⏳",
+          "color": "#1c7ed6",
+          "use": [
+            "Actions happening now, at this moment.",
+            "Actions happening around now (this week, these days)."
+          ],
+          "form": [
+            [
+              "➕",
+              "I am playing.  ·  He / she / it is playing.  ·  You / we / they are playing."
+            ],
+            [
+              "➖",
+              "I'm not playing.  ·  He isn't playing.  ·  They aren't playing."
+            ],
+            [
+              "❓",
+              "Are you playing?  ·  Is he playing?"
+            ]
+          ],
+          "words": [
+            "now",
+            "right now",
+            "at the moment",
+            "today",
+            "Look!",
+            "Listen!",
+            "Shh!"
+          ],
+          "examples": [
+            "Look! The boys are building a sandcastle.",
+            "Quiet, please! I am studying.",
+            "Is it raining right now?"
+          ],
+          "tips": [
+            "-ing spelling: make → making (drop the e), swim → swimming, run → running (double the last letter).",
+            "Don't use -ing with like, love, want, know, understand: I know the answer (not I am knowing)."
+          ]
         }
       ]
     },
@@ -446,6 +751,309 @@
           "correct": false,
           "answer": "We were playing outside.",
           "explanation": "With we / you / they, use were, not was."
+        },
+        {
+          "type": "mc",
+          "prompt": "Hassan ___ his grandfather in Abha last summer.",
+          "options": [
+            "visited",
+            "was visiting",
+            "visits"
+          ],
+          "answer": "visited",
+          "explanation": "“Last summer” is finished time, and the visit is a complete action: visited."
+        },
+        {
+          "type": "mc",
+          "prompt": "At nine o'clock last night, we ___ a film.",
+          "options": [
+            "were watching",
+            "watched",
+            "are watching"
+          ],
+          "answer": "were watching",
+          "explanation": "At an exact time in the past, an action in progress uses was / were + -ing."
+        },
+        {
+          "type": "mc",
+          "prompt": "While I was crossing the road, a car ___ its horn.",
+          "options": [
+            "sounded",
+            "was sounding",
+            "sounds"
+          ],
+          "answer": "sounded",
+          "explanation": "The short action that interrupts the long one uses the simple past."
+        },
+        {
+          "type": "mc",
+          "prompt": "Ali ___ his phone while he was running.",
+          "options": [
+            "dropped",
+            "was dropping",
+            "drops"
+          ],
+          "answer": "dropped",
+          "explanation": "Dropping is short and sudden: simple past."
+        },
+        {
+          "type": "mc",
+          "prompt": "___ you finish your homework yesterday?",
+          "options": [
+            "Did",
+            "Were",
+            "Was"
+          ],
+          "answer": "Did",
+          "explanation": "Simple past questions: Did + subject + verb (finish)."
+        },
+        {
+          "type": "mc",
+          "prompt": "The children ___ in the garden when the storm started.",
+          "options": [
+            "were playing",
+            "was playing",
+            "played"
+          ],
+          "answer": "were playing",
+          "explanation": "The long action (playing) was in progress. Children → were."
+        },
+        {
+          "type": "gap",
+          "prompt": "Hassan ___ a strange noise last night.",
+          "hint": "(hear)",
+          "answer": [
+            "heard"
+          ],
+          "explanation": "Hear is irregular: hear → heard."
+        },
+        {
+          "type": "gap",
+          "prompt": "My mother ___ dinner when I got home.",
+          "hint": "(make)",
+          "answer": [
+            "was making"
+          ],
+          "explanation": "Making dinner was the longer action in progress: was making."
+        },
+        {
+          "type": "gap",
+          "prompt": "We ___ to the beach yesterday because it was too hot.",
+          "hint": "(not / go)",
+          "answer": [
+            "did not go",
+            "didn't go"
+          ],
+          "explanation": "Simple past negative: did not (didn't) + go."
+        },
+        {
+          "type": "gap",
+          "prompt": "When the teacher came in, the boys ___ loudly.",
+          "hint": "(talk)",
+          "answer": [
+            "were talking"
+          ],
+          "explanation": "The boys were in the middle of talking: were talking."
+        },
+        {
+          "type": "gap",
+          "prompt": "Fahad ___ his leg when he was playing football.",
+          "hint": "(hurt)",
+          "answer": [
+            "hurt"
+          ],
+          "explanation": "Hurt is irregular and stays the same: hurt → hurt."
+        },
+        {
+          "type": "gap",
+          "prompt": "While my father ___ the car, I cleaned the windows.",
+          "hint": "(wash)",
+          "answer": [
+            "was washing"
+          ],
+          "explanation": "After while we often use the past progressive for the longer action."
+        },
+        {
+          "type": "gap",
+          "prompt": "I ___ my keys this morning, but I found them later.",
+          "hint": "(lose)",
+          "answer": [
+            "lost"
+          ],
+          "explanation": "Lose is irregular: lose → lost."
+        },
+        {
+          "type": "order",
+          "answer": "Hassan was sleeping when the phone rang.",
+          "explanation": "Long action (was sleeping) + when + short action (rang).",
+          "alt": [
+            "When the phone rang, Hassan was sleeping.",
+            "When the phone rang Hassan was sleeping."
+          ]
+        },
+        {
+          "type": "order",
+          "answer": "We bought new shoes last week.",
+          "explanation": "Simple past: buy → bought.",
+          "alt": [
+            "Last week, we bought new shoes.",
+            "Last week we bought new shoes."
+          ]
+        },
+        {
+          "type": "order",
+          "answer": "What were you doing at ten o'clock?",
+          "explanation": "Question: What + were + you + verb-ing?"
+        },
+        {
+          "type": "order",
+          "answer": "They didn't see the match yesterday.",
+          "explanation": "Negative: didn't + verb (see, not saw).",
+          "alt": [
+            "Yesterday, they didn't see the match.",
+            "Yesterday they didn't see the match."
+          ]
+        },
+        {
+          "type": "transform",
+          "instruction": "Make it a question.",
+          "prompt": "Omar was reading a book.",
+          "answer": [
+            "Was Omar reading a book?"
+          ],
+          "explanation": "Move was to the start: Was Omar reading …?"
+        },
+        {
+          "type": "transform",
+          "instruction": "Make it negative.",
+          "prompt": "We watched the news.",
+          "answer": [
+            "We did not watch the news.",
+            "We didn't watch the news."
+          ],
+          "explanation": "watched → did not (didn't) watch."
+        },
+        {
+          "type": "transform",
+          "instruction": "Join the sentences with “while”.",
+          "prompt": "Hassan was doing his homework. His brother was playing games.",
+          "answer": [
+            "While Hassan was doing his homework, his brother was playing games.",
+            "Hassan was doing his homework while his brother was playing games.",
+            "While Hassan was doing his homework his brother was playing games."
+          ],
+          "explanation": "Two long actions at the same time: while + past progressive."
+        },
+        {
+          "type": "fix",
+          "sentence": "I was seeing an accident yesterday.",
+          "correct": false,
+          "answer": "I saw an accident yesterday.",
+          "explanation": "Seeing is short and finished, so we use the simple past: saw."
+        },
+        {
+          "type": "fix",
+          "sentence": "When Yousef arrived, we were having lunch.",
+          "correct": true,
+          "answer": "When Yousef arrived, we were having lunch.",
+          "explanation": "Correct! Long action: were having. Short action: arrived."
+        },
+        {
+          "type": "fix",
+          "sentence": "They was waiting for the bus.",
+          "correct": false,
+          "answer": "They were waiting for the bus.",
+          "explanation": "With they, use were."
+        },
+        {
+          "type": "fix",
+          "sentence": "Did you went to the park?",
+          "correct": false,
+          "answer": "Did you go to the park?",
+          "explanation": "After did, use the base verb: go, not went."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Past simple",
+          "emoji": "✅",
+          "color": "#e8590c",
+          "use": [
+            "A finished action at a finished time in the past.",
+            "A short action that happens in the middle of a longer one."
+          ],
+          "form": [
+            [
+              "➕",
+              "I / he / they played.  ·  Irregular: go → went, see → saw."
+            ],
+            [
+              "➖",
+              "I didn't play.  ·  He didn't go."
+            ],
+            [
+              "❓",
+              "Did you play?  ·  Did he go?"
+            ]
+          ],
+          "words": [
+            "yesterday",
+            "last night",
+            "last week",
+            "last summer",
+            "two days ago",
+            "in 2020",
+            "when"
+          ],
+          "examples": [
+            "We visited AlUla last year.",
+            "Hassan heard a strange noise last night.",
+            "Did you finish your homework?"
+          ],
+          "tips": [
+            "Regular verbs: + -ed (played), + -d (lived), y → -ied (studied), double the letter (stopped).",
+            "Learn the irregular verbs: go-went, see-saw, buy-bought, eat-ate, write-wrote, meet-met, lose-lost, hear-heard.",
+            "After did / didn't, use the base verb: Did you go? (not Did you went?)"
+          ]
+        },
+        {
+          "title": "Past progressive",
+          "emoji": "🎞️",
+          "color": "#7048e8",
+          "use": [
+            "An action in progress at a time in the past (at 8 o'clock last night…).",
+            "A longer action that was interrupted by a short one.",
+            "Two long actions at the same time (while)."
+          ],
+          "form": [
+            [
+              "➕",
+              "I / he / she / it was playing.  ·  You / we / they were playing."
+            ],
+            [
+              "➖",
+              "I wasn't playing.  ·  They weren't playing."
+            ],
+            [
+              "❓",
+              "Was he playing?  ·  Were you playing?"
+            ]
+          ],
+          "words": [
+            "at 9 o'clock last night",
+            "while",
+            "when",
+            "all evening"
+          ],
+          "examples": [
+            "At nine o'clock last night, we were watching a film.",
+            "I was walking home when it started to rain.",
+            "While Hassan was reading, his brother was playing games."
+          ],
+          "tips": [
+            "Long action → was / were + -ing. Short action → past simple: I was sleeping when the phone rang.",
+            "While + long action: While I was cooking, …   When + short action: … when the phone rang."
+          ]
         }
       ]
     },
@@ -746,6 +1354,283 @@
           "correct": false,
           "answer": "I am going to wear my new tie.",
           "explanation": "Don't forget am / is / are before going to."
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "Present and Past: Simple and Progressive",
+      "rule": "Ask two questions. When? Now or always → present. Finished time (yesterday, last…, ago) → past. How? A whole action, a habit or a fact → simple. In the middle of doing it at that moment → progressive.",
+      "form": "Present simple: play / plays | Present progressive: am / is / are + -ing | Past simple: played / went | Past progressive: was / were + -ing",
+      "examples": [
+        "Ali does his homework every evening.",
+        "Ali is doing his homework right now.",
+        "Ali did his homework yesterday.",
+        "Ali was doing his homework at seven o'clock last night."
+      ],
+      "notes": [
+        {
+          "title": "All four tenses together",
+          "emoji": "🧭",
+          "color": "#c2255c",
+          "table": [
+            [
+              "",
+              "Simple (whole action · habit · fact)",
+              "Progressive (in the middle of it)"
+            ],
+            [
+              "Present",
+              "I play every day.  He plays.\nClue words: every day, usually, always",
+              "I am playing now.  They are playing.\nClue words: now, Look!, at the moment"
+            ],
+            [
+              "Past",
+              "I played yesterday.  We went home.\nClue words: yesterday, last…, ago",
+              "I was playing at 8 p.m.  They were playing.\nClue words: at 8 p.m. last night, while"
+            ]
+          ],
+          "use": [
+            "Look for the clue word first: it usually tells you the tense.",
+            "Present simple and past simple: did / does / do for questions and negatives.",
+            "Progressive tenses: am / is / are / was / were + verb-ing."
+          ],
+          "examples": [
+            "Hassan plays tennis every Monday.  →  Hassan is playing tennis now.",
+            "Hassan played tennis yesterday.  →  Hassan was playing tennis when it started to rain."
+          ]
+        }
+      ],
+      "items": [
+        {
+          "type": "mc",
+          "prompt": "Ali ___ his homework every evening.",
+          "options": [
+            "does",
+            "is doing",
+            "did",
+            "was doing"
+          ],
+          "answer": "does",
+          "explanation": "Every evening = a habit → simple present."
+        },
+        {
+          "type": "mc",
+          "prompt": "Ali ___ his homework right now.",
+          "options": [
+            "is doing",
+            "does",
+            "did",
+            "was doing"
+          ],
+          "answer": "is doing",
+          "explanation": "Right now = happening at this moment → present progressive."
+        },
+        {
+          "type": "mc",
+          "prompt": "Ali ___ his homework yesterday.",
+          "options": [
+            "did",
+            "does",
+            "is doing",
+            "was doing"
+          ],
+          "answer": "did",
+          "explanation": "Yesterday = finished time → simple past."
+        },
+        {
+          "type": "mc",
+          "prompt": "Ali ___ his homework at seven o'clock last night.",
+          "options": [
+            "was doing",
+            "did",
+            "does",
+            "is doing"
+          ],
+          "answer": "was doing",
+          "explanation": "At an exact time in the past, in the middle of it → past progressive."
+        },
+        {
+          "type": "mc",
+          "prompt": "Every summer, my family ___ to Taif.",
+          "options": [
+            "travels",
+            "is travelling",
+            "travelled",
+            "was travelling"
+          ],
+          "answer": "travels",
+          "explanation": "Every summer = a habit → simple present."
+        },
+        {
+          "type": "mc",
+          "prompt": "Two days ago, we ___ a big fish.",
+          "options": [
+            "caught",
+            "were catching",
+            "catch",
+            "are catching"
+          ],
+          "answer": "caught",
+          "explanation": "Two days ago = finished time → simple past. Catch → caught."
+        },
+        {
+          "type": "mc",
+          "prompt": "Shh! Grandpa ___ a nap.",
+          "options": [
+            "is taking",
+            "takes",
+            "took",
+            "was taking"
+          ],
+          "answer": "is taking",
+          "explanation": "Shh! = he is doing it now → present progressive."
+        },
+        {
+          "type": "mc",
+          "prompt": "When I called Hassan, he ___ his bike.",
+          "options": [
+            "was riding",
+            "rides",
+            "is riding",
+            "rode"
+          ],
+          "answer": "was riding",
+          "explanation": "He was in the middle of riding when I called → past progressive."
+        },
+        {
+          "type": "gap",
+          "prompt": "Fahad usually ___ breakfast at home.",
+          "hint": "(eat)",
+          "answer": [
+            "eats"
+          ],
+          "explanation": "Usually = a habit → simple present: eats."
+        },
+        {
+          "type": "gap",
+          "prompt": "Look! Hassan ___ the ball to his friend.",
+          "hint": "(throw)",
+          "answer": [
+            "is throwing",
+            "'s throwing"
+          ],
+          "explanation": "Look! = now → is throwing."
+        },
+        {
+          "type": "gap",
+          "prompt": "Last Friday, Omar ___ his cousins.",
+          "hint": "(meet)",
+          "answer": [
+            "met"
+          ],
+          "explanation": "Last Friday = finished time. Meet → met."
+        },
+        {
+          "type": "gap",
+          "prompt": "At midnight, everyone in the house ___.",
+          "hint": "(sleep)",
+          "answer": [
+            "was sleeping"
+          ],
+          "explanation": "At midnight (a time in the past), they were in the middle of sleeping."
+        },
+        {
+          "type": "gap",
+          "prompt": "My friends and I ___ English at school every day.",
+          "hint": "(learn)",
+          "answer": [
+            "learn"
+          ],
+          "explanation": "Every day = habit. With we / my friends and I → learn (no -s)."
+        },
+        {
+          "type": "gap",
+          "prompt": "Hassan ___ an email to his teacher yesterday.",
+          "hint": "(write)",
+          "answer": [
+            "wrote"
+          ],
+          "explanation": "Yesterday → simple past. Write → wrote."
+        },
+        {
+          "type": "order",
+          "answer": "Khalid was watching the news when his father came home.",
+          "explanation": "Long action (was watching) + when + short action (came).",
+          "alt": [
+            "When his father came home, Khalid was watching the news.",
+            "When his father came home Khalid was watching the news."
+          ]
+        },
+        {
+          "type": "order",
+          "answer": "Does Yousef go to the gym on Saturdays?",
+          "explanation": "Simple present question: Does + he + verb."
+        },
+        {
+          "type": "order",
+          "answer": "My brothers are playing chess in the living room.",
+          "explanation": "Present progressive: are + playing.",
+          "alt": [
+            "In the living room, my brothers are playing chess.",
+            "In the living room my brothers are playing chess."
+          ]
+        },
+        {
+          "type": "transform",
+          "instruction": "Change it to the simple past. Add “yesterday” at the end.",
+          "prompt": "Hassan cleans his room.",
+          "answer": [
+            "Hassan cleaned his room yesterday."
+          ],
+          "explanation": "cleans → cleaned (regular verb + -ed)."
+        },
+        {
+          "type": "transform",
+          "instruction": "Change it to the past progressive. Add “at eight o'clock last night” at the end.",
+          "prompt": "Ali is reading a story.",
+          "answer": [
+            "Ali was reading a story at eight o'clock last night."
+          ],
+          "explanation": "is reading → was reading."
+        },
+        {
+          "type": "transform",
+          "instruction": "Change it to the present progressive. Add “now” at the end.",
+          "prompt": "Omar drank some water.",
+          "answer": [
+            "Omar is drinking some water now.",
+            "Omar's drinking some water now."
+          ],
+          "explanation": "drank → is drinking."
+        },
+        {
+          "type": "fix",
+          "sentence": "Hassan is playing football every Friday.",
+          "correct": false,
+          "answer": "Hassan plays football every Friday.",
+          "explanation": "Every Friday = a habit → simple present: plays."
+        },
+        {
+          "type": "fix",
+          "sentence": "Yesterday I am going to the mall.",
+          "correct": false,
+          "answer": "Yesterday I went to the mall.",
+          "explanation": "Yesterday = finished time → simple past: went."
+        },
+        {
+          "type": "fix",
+          "sentence": "While Fahad was walking home, he found a wallet.",
+          "correct": true,
+          "answer": "While Fahad was walking home, he found a wallet.",
+          "explanation": "Correct! Long action: was walking. Short action: found."
+        },
+        {
+          "type": "fix",
+          "sentence": "Ali didn't watched the match last night.",
+          "correct": false,
+          "answer": "Ali didn't watch the match last night.",
+          "explanation": "After didn't, use the base verb: watch."
         }
       ]
     }

@@ -85,6 +85,7 @@ export async function builderView(root, unitId, studentId) {
             h('button', { class: 'btn icon small', 'aria-label': 'more', onclick: () => { state.counts[k] = Math.min(max, (state.counts[k] || 0) + 1); state.preset = ''; paintLeft(); regenerate(); } }, '+')))),
         h('div', { class: 'stack', style: { marginTop: '10px' } },
           h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!state.counts.flash, onchange: (e) => { state.counts.flash = e.target.checked; regenerate(); } }), young ? 'Start with picture cards' : 'Start with vocabulary flashcards'),
+          young ? null : h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!state.counts.rules, onchange: (e) => { state.counts.rules = e.target.checked; regenerate(); } }), 'Show the grammar rules before each grammar point'),
           young ? null : h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: state.bank, onchange: (e) => { state.bank = e.target.checked; } }), 'Easier gap-fills (word bank instead of typing)'),
           h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: state.retry, onchange: (e) => { state.retry = e.target.checked; } }), '“Try again” round for wrong answers'))),
     );
@@ -248,7 +249,11 @@ export async function builderView(root, unitId, studentId) {
     const cfg = config(false);
     const url = await link(false);
     store.set('builderPrefs', { course: course.id, units: [...state.units], preset: state.preset, counts: state.counts, bank: state.bank, retry: state.retry });
-    const hw = { id: cfg.id, title: cfg.t, studentId: student?.id || '', studentName: student?.name || '', created: new Date().toISOString(), refs: cfg.i, units: [...state.units], link: url };
+    // a printable rules sheet for the grammar points in this homework
+    const gp = {};
+    for (const r of cfg.i) { const [u, part] = r.split('.'); if (/^g[\da-z]$/.test(part)) (gp[u] ||= new Set()).add(part); }
+    const rulesLinks = Object.entries(gp).map(([u, s]) => `${base()}#/rules/${encodeURIComponent(u)}/${[...s].join(',')}${student ? '/' + encodeURIComponent(student.name.split(' ')[0]) : ''}`);
+    const hw = { id: cfg.id, title: cfg.t, studentId: student?.id || '', studentName: student?.name || '', created: new Date().toISOString(), refs: cfg.i, units: [...state.units], link: url, rulesLinks };
     try { await saveHomework(hw); } catch (e) { toast('Saved here, but not to Google Sheets: ' + e.message, 'bad'); }
     shareBox(document.getElementById('share'), hw);
     document.getElementById('share').scrollIntoView({ behavior: 'smooth' });
@@ -262,7 +267,7 @@ export function shareBox(host, hw) {
   const first = (hw.studentName || '').split(' ')[0];
   const msg = `${first ? `Hi ${first}! ` : ''}📚 Your English homework: ${hw.title}
 👉 ${hw.link}
-
+${(hw.rulesLinks || []).length ? `\n📘 Grammar rules (read first, you can print them):\n${hw.rulesLinks.join('\n')}\n` : ''}
 When you finish, tap “Copy my result” and paste it here in our chat 😊`;
   const qr = h('div', { class: 'qr' });
   host.replaceChildren(h('div', { class: 'card stack', style: { borderColor: 'color-mix(in srgb, var(--good) 50%, transparent)' } },

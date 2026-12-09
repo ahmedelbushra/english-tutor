@@ -76,6 +76,9 @@ def collect():
                 for g in p.get('grammar', []):
                     for ex in g.get('examples', []):
                         add(2, ex)
+                    for n in g.get('notes', []):  # rules sheet examples
+                        for ex in n.get('examples', []):
+                            add(2, ex)
                     for it in g.get('items', []):  # sentences with a 🔊 button in exercises
                         if it['type'] == 'mc' and '___' in it['prompt']:
                             add(5, it['prompt'].replace('___', it['answer']))

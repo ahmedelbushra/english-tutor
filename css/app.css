@@ -514,3 +514,27 @@ details.fold[open] > summary::before { transform: rotate(90deg); }
 
 .goal-check { max-width: 720px; margin: 18px auto; }
 .goal-check .check { padding: 6px 4px; font-size: 1.05rem; }
+
+/* Grammar rules sheet + rule card in homework */
+.rule-block { border: 1.5px solid color-mix(in srgb, var(--rc) 35%, var(--line)); border-left: 6px solid var(--rc); border-radius: 18px; padding: 16px 18px; background: var(--surface-solid); margin-top: 14px; }
+.rule-block h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--rc); font-size: 1.35rem; }
+.rule-em { font-size: 1.5rem; }
+.rule-part { margin-top: 12px; }
+.rule-part h3 { margin: 0 0 6px; font-size: .95rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #6b6b8a); }
+.rule-part ul { margin: 0; padding-left: 20px; }
+.rule-part li { margin: 3px 0; }
+.rule-form { display: grid; gap: 6px; }
+.rule-form > div { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--rc) 8%, transparent); }
+.rule-form b { flex: none; width: 1.6em; }
+.rule-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.rule-words span { padding: 4px 12px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--rc) 45%, transparent); font-weight: 600; font-size: .9rem; }
+.rule-tips { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, #f5a524 12%, transparent); }
+.rule-table-wrap { overflow-x: auto; }
+.rule-table { border-collapse: collapse; width: 100%; min-width: 480px; }
+.rule-table th, .rule-table td { border: 1px solid var(--line); padding: 10px; vertical-align: top; text-align: left; }
+.rule-table th { background: color-mix(in srgb, var(--rc) 10%, transparent); }
+.rule-step .rule-block { margin-top: 10px; }
+@media print {
+  .rules-sheet .rule-block { break-inside: avoid; }
+  .rules-sheet .say { display: none; }
+}

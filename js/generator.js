@@ -3,9 +3,9 @@ import { rng, shuffle, uid } from './util.js';
 import { sentences, spellable, readable, capsOk } from './content.js';
 
 export const PRESETS = {
-  quick: { label: 'Quick check', note: '≈10 min', vocab: 3, grammar: 5, reading: 0, wordWork: 1, writing: 0, flash: false },
-  full: { label: 'Full unit', note: '≈25 min', vocab: 5, grammar: 10, reading: 1, wordWork: 2, writing: 1, flash: true },
-  grammar: { label: 'Grammar focus', note: '≈15 min', vocab: 0, grammar: 14, reading: 0, wordWork: 0, writing: 0, flash: false },
+  quick: { label: 'Quick check', note: '≈10 min', vocab: 3, grammar: 5, reading: 0, wordWork: 1, writing: 0, flash: false, rules: false },
+  full: { label: 'Full unit', note: '≈25 min', vocab: 5, grammar: 10, reading: 1, wordWork: 2, writing: 1, flash: true, rules: true },
+  grammar: { label: 'Grammar focus', note: '≈15 min', vocab: 0, grammar: 14, reading: 0, wordWork: 0, writing: 0, flash: false, rules: true },
   vocab: { label: 'Vocabulary focus', note: '≈10 min', vocab: 8, grammar: 0, reading: 0, wordWork: 2, writing: 0, flash: true },
   reading: { label: 'Reading & writing', note: '≈20 min', vocab: 2, grammar: 2, reading: 2, wordWork: 0, writing: 1, flash: false },
 };
@@ -86,7 +86,7 @@ export function generate({ packs, grammarIds = null, parts = null, counts, seed 
     const bySet = [1, 2].map((n) => pool.filter((i) => (p.vocab[i].set || 1) === n)).filter((x) => x.length);
     const pools = bySet.length > 1 && bySet.every((x) => x.length >= 3) ? bySet : [pool];
     const vs = spread(vShares[pi], pools.length, rand).map((n, k) => vocabSteps(p, n, rand, pools[k]));
-    const gs = p.grammar.map((g) => gRefs[`${p.id}.${g.id}`] || []);
+    const gs = p.grammar.map((g) => { const items = gRefs[`${p.id}.${g.id}`] || []; return items.length && counts.rules ? [`${p.id}.rule.${g.id}`, ...items] : items; });
     if (vs.length === 2 && gs.length === 2) seq.push(...vs[0], ...gs[0], ...vs[1], ...gs[1]);
     else seq.push(...vs.flat(), ...gs.flat());
     seq.push(...customRefs.filter(mine(p)), ...readings.filter(mine(p)));

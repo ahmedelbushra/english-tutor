@@ -8,6 +8,7 @@ import { h, check, first, shuffle, rng, hashStr, norm } from './util.js';
 import { speak, canListen, listen, speechMatch } from './tts.js';
 import { kindLabel } from './content.js';
 import { YOUNG } from './young.js';
+import { ruleBlocks } from './student/rules.js';
 
 export function sayBtn(text, label = 'Listen') {
   return h('button', { class: 'say', type: 'button', title: label, 'aria-label': label, onclick: (e) => { e.stopPropagation(); speak(typeof text === 'function' ? text() : text); } }, '🔊');
@@ -176,6 +177,13 @@ function transform(step, ctx) {
       return { score, given: input.value.trim(), expected: first(it.answer), explanation: it.explanation };
     },
   };
+}
+
+// ---------------------------------------------------------------- grammar rules card (read before the questions)
+function rule(step) {
+  const g = step.item;
+  const el = h('div', { class: 'step rule-step' }, head(step), h('div', { class: 'instr' }, 'Read the rules and the examples first. Tap 🔊 to listen. Then answer the questions.'), ruleBlocks(g));
+  return { el, silent: true, ready: () => true, readyLabel: 'I’ve read the rules ✔', check: () => ({ score: null, given: 'read', expected: '', explanation: '' }) };
 }
 
 // ---------------------------------------------------------------- vocabulary: flashcards
@@ -389,7 +397,7 @@ function writing(step, ctx) {
   };
 }
 
-export const RENDERERS = { mc, vmc, fix, gap, order, transform, flash, match, sort, spell, reading, speak: speakStep, writing, ...YOUNG };
+export const RENDERERS = { rule, mc, vmc, fix, gap, order, transform, flash, match, sort, spell, reading, speak: speakStep, writing, ...YOUNG };
 export function render(step, ctx) {
   const fn = RENDERERS[step.kind];
   if (!fn) return { el: h('div', { class: 'step' }, 'Unknown exercise'), ready: () => true, check: () => ({ score: null }) };

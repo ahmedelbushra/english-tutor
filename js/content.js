@@ -93,7 +93,7 @@ export function setMaterials(m) { store.set('materials', m); for (const id of [.
 const KIND_LABEL = {
   mc: 'Choose', gap: 'Fill the gap', order: 'Order the words', transform: 'Rewrite', fix: 'Right or wrong?',
   reading: 'Reading', writing: 'Writing', speak: 'Say it', flash: 'Learn the words', match: 'Match',
-  vmc: 'Word meaning', spell: 'Listen & spell', sort: 'Sort the words',
+  vmc: 'Word meaning', spell: 'Listen & spell', sort: 'Sort the words', rule: 'Grammar rules',
   // young learners (Grade 1)
   ylisten: 'Listen and tap', ypic: 'Look and choose', yletter: 'First letter', yname: 'Find the letter', ymatch: 'Big and small letters',
   ytrace: 'Trace the letter', ycount: 'Count', yphrase: 'Talk time', yflash: 'New words',
@@ -118,6 +118,7 @@ export function resolve(ref, packs, extra = {}) {
     return item && { ...base, kind: item.type, item, section: g.title };
   }
   switch (part) {
+    case 'rule': { const g = p.grammar.find((x) => x.id === rest); return g && { ...base, kind: 'rule', item: g, section: g.title }; }
     case 'w': { const item = p.wordWork.items[Number(rest)]; return item && { ...base, kind: item.type, item, section: p.wordWork.title }; }
     case 'wr': { const item = p.writing[Number(rest)]; return item && { ...base, kind: 'writing', item, section: 'Writing' }; }
     case 'sp': { const s = p.speaking[Number(rest)]; return s && { ...base, kind: 'speak', item: { text: s }, section: 'Speaking' }; }
@@ -257,6 +258,7 @@ export function describe(step) {
     case 'speak': return it.text;
     case 'flash': case 'match': case 'sort': return it.words.map((w) => w.word).join(', ');
     case 'vmc': return `Meaning of “${it.word.word}”`;
+    case 'rule': return `Read the rules: ${it.title}`;
     case 'ylisten': case 'ypic': return `${it.word.emoji} ${it.word.word}`;
     case 'ycount': return `Count: ${it.word.word}`;
     case 'yletter': return `${it.letter.word}: first letter ${it.letter.upper}`;
@@ -277,7 +279,7 @@ export function describe(step) {
 }
 
 /** Is this step auto-marked? (writing and flashcards are not) */
-export const isScored = (kind) => !['flash', 'writing', 'yflash'].includes(kind);
+export const isScored = (kind) => !['flash', 'writing', 'yflash', 'rule'].includes(kind);
 
 /** Load every unit a list of refs needs. */
 export async function packsFor(refs) {

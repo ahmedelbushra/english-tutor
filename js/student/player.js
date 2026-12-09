@@ -73,7 +73,7 @@ function welcome(root, cfg, steps) {
 }
 
 function kindGroup(kind) {
-  return { flash: '🃏 Word cards', match: '🔤 Words', sort: '🔤 Words', vmc: '🔤 Words', spell: '🔤 Words', reading: '📖 Reading', speak: '🎤 Speaking', writing: '✍️ Writing',
+  return { rule: '📘 Rules', flash: '🃏 Word cards', match: '🔤 Words', sort: '🔤 Words', vmc: '🔤 Words', spell: '🔤 Words', reading: '📖 Reading', speak: '🎤 Speaking', writing: '✍️ Writing',
     yflash: '🃏 Picture cards', ylisten: '👂 Words', ypic: '👀 Words', ycount: '🔢 Counting', yletter: '🔠 Letters', yname: '🔠 Letters', ymatch: '🔠 Letters', ytrace: '✏️ Tracing', yphrase: '💬 Talk time',
     ysound: '🔠 Letters', yread: '📖 Reading', ymissing: '✏️ Spelling', ybuild: '✏️ Spelling', yintone: '💬 Talk time', ycaps: '✍️ Writing' }[kind] || '🧩 Grammar';
 }

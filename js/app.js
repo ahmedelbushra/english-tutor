@@ -33,6 +33,7 @@ async function route() {
   window.scrollTo(0, 0);
   try {
     if (a === 'hw' && b) { bar('student'); return homeworkView(app, hash.slice(5)); }
+    if (a === 'rules' && b) { bar('student'); return (await import('./student/rules.js')).rulesView(app, decodeURIComponent(b), c && decodeURIComponent(c), d && decodeURIComponent(d)); }
     if (a === 'practice' && b) { bar('student'); return practiceView(app, decodeURIComponent(b)); }
     if (a === 'r' && b) { bar('tutor'); return (await import('./teacher/import.js')).importView(app, hash.slice(4)); }
     if (a === 't') {
