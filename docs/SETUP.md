@@ -43,6 +43,9 @@ The student's page has an **Ability report**:
 - **📄 Parent report:** a short message in **English or Arabic** to paste in the chat, or a printable page.
 - **🧭 Placement check** (in the homework builder): one mixed homework across all units for a new student,
   which shows where to start.
+- **📝 Level exam** (homework builder, or *New level exam* on a student's page): a mixed test with no word bank, no try-again round
+  and no rule cards. Grade 1 covers the whole book; Grade 6 covers Welcome up to the last unit taught. The student page compares
+  it with the homework before it (or the previous exam), skill by skill, and the parent report gets a line about it.
 
 ## Goals checklists (both grades)
 

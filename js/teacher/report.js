@@ -62,7 +62,73 @@ export function computeReport(st, results, units) {
   };
   const strengths = topicList.filter((t) => t.n >= 2 && t.pct >= 0.8).sort((a, b) => b.pct - a.pct).slice(0, 4);
   const needs = topicList.filter((t) => t.n >= 2 && t.pct < 0.65).slice(0, 4);
-  return { overall, level: overall == null ? null : levelOf(overall), skills, topics: topicList, strengths, needs, trend, direction, habits, answered: latest.size, type };
+  const exams = computeExams(results, type);
+  return { overall, level: overall == null ? null : levelOf(overall), skills, topics: topicList, strengths, needs, trend, direction, habits, answered: latest.size, type, exams };
+}
+
+export const isExam = (r) => !!r.exam || /^(level exam|placement check)/i.test(String(r.homeworkTitle || ''));
+/** Per-skill first-try scores of a set of results (reading sub-questions count individually). */
+function skillScores(results, type) {
+  const by = {};
+  for (const r of results) for (const d of r.details || []) {
+    if (d.s == null) continue;
+    if (/\.r\d+$/.test(d.r) && (r.details || []).some((x) => x.r.startsWith(d.r + '.q'))) continue;
+    (by[skillOf(d.r)] ||= []).push(Number(d.s));
+  }
+  for (const r of results) { const m = parseMark(r.mark); if (m != null) (by.writing ||= []).push(m); }
+  const avg = (a) => (a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const all = Object.values(by).flat();
+  return { overall: avg(all), skill: Object.fromEntries(skillsFor(type).map(([k]) => [k, avg(by[k])])) };
+}
+/** Level exams, oldest first, each compared with the exam before it (or, for the first, with the homework done before it). */
+function computeExams(results, type) {
+  const old = [...results].reverse();
+  const exams = old.filter(isExam);
+  return exams.map((r, i) => {
+    const now = skillScores([r], type);
+    now.overall = Number(r.percent) / 100;
+    const prev = exams[i - 1];
+    const hwBefore = old.filter((x) => !isExam(x) && String(x.submittedAt) < String(r.submittedAt));
+    const before = prev ? { ...skillScores([prev], type), overall: Number(prev.percent) / 100, label: `Exam ${fmtDate(prev.submittedAt)}` }
+      : hwBefore.length ? { ...skillScores(hwBefore, type), label: 'Homework before' } : null;
+    return { r, now, before };
+  });
+}
+
+export function examCard(st, rep) {
+  const ex = rep.exams || [];
+  const make = h('a', { class: 'btn small', href: `#/t/build/exam/${st.id}` }, '📝 New level exam');
+  if (!ex.length) return h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('h3', { style: { margin: 0 } }, '📝 Level exams'), make),
+    h('p', { class: 'muted small', style: { margin: 0 } }, 'Give a level exam now and then (for example once a term). Its result is compared with the homework before it and with the last exam, so you can see how much the student has improved.'));
+  const last = ex[ex.length - 1], b = last.before;
+  const pct = (p) => (p == null ? '–' : `${Math.round(p * 100)}%`);
+  const diff = (n, o) => {
+    if (n == null || o == null) return h('span', { class: 'muted small' }, '');
+    const d = Math.round((n - o) * 100);
+    return h('b', { style: { color: d > 2 ? 'var(--good)' : d < -2 ? 'var(--bad)' : 'var(--muted)' } }, d > 2 ? `↗ +${d}` : d < -2 ? `↘ ${d}` : '→ same');
+  };
+  return h('div', { class: 'card stack' },
+    h('div', { class: 'row between' }, h('h3', { style: { margin: 0 } }, '📝 Level exams'), make),
+    h('div', { class: 'level-row' },
+      h('div', { class: `level-badge ${band(last.now.overall)}` }, h('span', { class: 'ic' }, levelOf(last.now.overall)[3]), h('b', null, levelOf(last.now.overall)[1]), h('span', null, pct(last.now.overall))),
+      h('div', { class: 'small' }, h('div', { style: { fontWeight: 700 } }, last.r.homeworkTitle), h('div', { class: 'muted' }, fmtDate(last.r.submittedAt), ` · ${fmtTime(last.r.timeSec || 0)}`),
+        b && b.overall != null ? h('div', { style: { marginTop: '4px' } }, `${b.label}: ${pct(b.overall)} `, diff(last.now.overall, b.overall)) : null)),
+    h('table', { class: 'tbl' },
+      h('thead', null, h('tr', null, h('th', null, 'Skill'), h('th', null, b ? b.label : ''), h('th', null, 'This exam'), h('th', null, 'Change'))),
+      h('tbody', null, skillsFor(rep.type).filter(([k]) => last.now.skill[k] != null || b?.skill[k] != null).map(([k, label, icon]) => h('tr', null,
+        h('td', null, `${icon} ${label}`), h('td', { class: 'muted' }, b ? pct(b.skill[k]) : ''), h('td', null, h('span', { class: `pct ${band(last.now.skill[k] ?? 0)}` }, pct(last.now.skill[k]))), h('td', null, diff(last.now.skill[k], b?.skill[k])))))),
+    ex.length > 1 ? h('div', null, h('div', { class: 'small muted', style: { marginBottom: '6px' } }, 'All level exams'), sparkBars(ex.map((e) => ({ at: e.r.submittedAt, pct: e.now.overall, title: e.r.homeworkTitle })))) : null,
+    h('a', { class: 'small', href: `#/t/review/${encodeURIComponent(last.r.homeworkId)}/${last.r.submissionId}` }, '🎓 Go through the exam answers together'));
+}
+export function examLine(rep, lang) {
+  const e = (rep.exams || []).at(-1);
+  if (!e) return '';
+  const p = (x) => `${Math.round(x * 100)}%`, b = e.before?.overall;
+  const d = b != null ? Math.round((e.now.overall - b) * 100) : null;
+  const date = new Date(e.r.submittedAt).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' });
+  return lang === 'ar'
+    ? `اختبار المستوى (${date}): ${p(e.now.overall)}${b != null ? ` (قبله: ${p(b)}${d > 2 ? `، تحسّن 👏 +${d}` : ''})` : ''}`
+    : `Level exam (${date}): ${p(e.now.overall)}${b != null ? ` (before: ${p(b)}${d > 2 ? `, up ${d} points 👏` : ''})` : ''}`;
 }
 
 // ---------------------------------------------------------------- UI pieces
@@ -122,6 +188,7 @@ export function parentText(st, rep, lang) {
       top.length ? `نقاط القوة: ${top.join('، ')}` : '',
       weak.length ? `نعمل على تحسين: ${weak.join('، ')}` : '',
       outcomesLine(rep.outcomes, 'ar'),
+      examLine(rep, 'ar'),
       `الواجبات: أنجز ${rep.habits.done} من ${rep.habits.sent}`,
       rep.direction === 'up' ? 'الأداء يتحسّن في الفترة الأخيرة 👏' : '',
       weak.length ? `في الدروس القادمة سنركّز على: ${weak[0]}.` : 'سنواصل التقدّم إلى الوحدة التالية.',
@@ -135,6 +202,7 @@ export function parentText(st, rep, lang) {
     top.length ? `Strong at: ${top.join(', ')}` : '',
     weak.length ? `Working on: ${weak.join(', ')}` : '',
     outcomesLine(rep.outcomes, 'en'),
+    examLine(rep, 'en'),
     `Homework: ${rep.habits.done} of ${rep.habits.sent} done`,
     rep.direction === 'up' ? 'Scores are improving lately 👏' : '',
     weak.length ? `Next lessons: we will focus on ${weak[0]}.` : 'Next lessons: we will move on to the next unit.',

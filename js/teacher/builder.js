@@ -13,7 +13,8 @@ const COUNTERS = [
 export async function builderView(root, unitId, studentId) {
   root.replaceChildren(h('div', { class: 'empty' }, 'Loading…'));
   const placement = unitId === 'placement';
-  if (placement) unitId = '';
+  const examMode = unitId === 'exam';
+  if (placement || examMode) unitId = '';
   const students = getStudents();
   let student = (studentId && getStudent(studentId)) || null;
   const last = store.get('builderPrefs', {});
@@ -39,7 +40,7 @@ export async function builderView(root, unitId, studentId) {
     preset: sameCourse && PRESETS[last.preset] ? last.preset : 'full',
     counts: { ...PRESETS[sameCourse && PRESETS[last.preset] ? last.preset : 'full'], ...(sameCourse ? last.counts || {} : {}) },
     bank: last.bank ?? true, retry: last.retry ?? true,
-    refs: [], title: '',
+    refs: [], title: '', exam: false,
   };
   if (!state.units.size) state.units.add(all[1]?.id || all[0].id);
   // placement check: a short sample of every unit, to find where a new student should start
@@ -52,6 +53,29 @@ export async function builderView(root, unitId, studentId) {
     state.title = 'Placement check'; state.titleTouched = true;
   };
   if (placement) setPlacement();
+  // level exam: a mixed test with no help (no word bank, no try-again round, no rule cards) to measure progress
+  let examPicked = false;
+  const setExam = () => {
+    let units;
+    if (young) units = all;
+    else {
+      const ticked = all.filter((u) => state.units.has(u.id));
+      // from the student page: up to the furthest unit the student has worked on; from the builder: up to the ticked unit
+      const reached = examMode && student ? Math.max(0, ...Object.keys(mastery(resultsFor(student.id)).unit).map((k) => byId[k]?.unit ?? 0).filter((n) => n < 9)) : null;
+      const upTo = reached != null && !examPicked ? Math.max(1, reached) : ticked.length === 1 ? Math.max(1, Math.min(8, ticked[0].unit)) : 0;
+      units = upTo ? all.filter((u) => u.unit <= upTo) : ticked;
+    }
+    state.units = new Set(units.map((u) => u.id));
+    state.parts = null; state.partLabel = ''; state.preset = ''; state.exam = true;
+    state.bank = false; state.retry = false;
+    const n = units.length, g = units.reduce((a, u) => a + u.grammar.length, 0);
+    state.counts = young ? { phrases: 4, words: 6, counting: 2, letters: 6, reading: 3, tracing: 2, spelling: 3, flash: false, rules: false }
+      : { vocab: Math.min(12, 2 * n + 2), grammar: Math.min(20, 2 * g), wordWork: Math.min(3, n), reading: 1, writing: 1, flash: false, rules: false };
+    const nums = units.map((u) => u.unit);
+    state.title = young ? `Level exam · ${course.title}` : `Level exam · ${n > 1 ? `Units ${Math.min(...nums) === 0 ? 'Welcome' : Math.min(...nums)}–${Math.max(...nums)}` : units[0].label}`;
+    state.titleTouched = true;
+  };
+  if (examMode) setExam();
 
   const left = h('div', { class: 'stack' });
   const right = h('div', { class: 'stack' });
@@ -73,12 +97,15 @@ export async function builderView(root, unitId, studentId) {
     left.replaceChildren(
       h('div', { class: 'card' }, h('h3', null, 'Units'),
         h('div', { class: 'unit-pick' }, all.map((u) => h('label', { class: state.units.has(u.id) ? 'on' : '', style: { '--unit': u.color } },
-          h('input', { type: 'checkbox', checked: state.units.has(u.id), onchange: (e) => { e.target.checked ? state.units.add(u.id) : state.units.delete(u.id); if (!state.units.size) state.units.add(u.id); state.parts = null; state.partLabel = ''; paintLeft(); regenerate(); } }),
+          h('input', { type: 'checkbox', checked: state.units.has(u.id), onchange: (e) => { e.target.checked ? state.units.add(u.id) : state.units.delete(u.id); if (!state.units.size) state.units.add(u.id); state.parts = null; state.partLabel = ''; if (state.exam) { state.title = 'Level exam · ' + (young ? course.title : `Units ${[...state.units].map((x) => byId[x].unit).sort((a, b) => a - b).join(', ')}`); } paintLeft(); regenerate(); } }),
           h('span', null, u.emoji), h('span', null, u.young ? (u.unit === 0 ? 'Intro' : `${u.unit}. ${u.title}`) : u.unit === 0 || u.unit === 9 ? u.title : `${u.unit}. ${u.title}`))))),
       partsCard(),
       h('div', { class: 'card' }, h('h3', null, 'What to practise'),
-        h('button', { class: 'btn small', style: { margin: '6px 0 2px' }, title: 'One or two questions from every unit: shows which units your student already knows', onclick: () => { setPlacement(); paintLeft(); regenerate(); } }, '🧭 Placement check (all units)'),
-        h('div', { class: 'tabs', style: { margin: '8px 0 10px' } }, Object.entries(PRESETS).map(([k, p]) => h('button', { class: 'tab' + (state.preset === k ? ' on' : ''), title: p.note, onclick: () => { state.preset = k; state.counts = { ...p }; if (state.parts) syncCounts(false); paintLeft(); regenerate(); } }, p.label))),
+        h('div', { class: 'row', style: { margin: '6px 0 2px', gap: '6px' } },
+          h('button', { class: 'btn small', title: 'One or two questions from every unit: shows which units your student already knows', onclick: () => { state.exam = false; setPlacement(); paintLeft(); regenerate(); } }, '🧭 Placement check (all units)'),
+          h('button', { class: 'btn small' + (state.exam ? ' primary' : ''), title: young ? 'A mixed test of the whole book, with no help: shows how much your student has improved' : 'A mixed test with no help. Tick the last unit you taught first: the exam covers Welcome up to that unit', onclick: () => { examPicked = true; setExam(); paintLeft(); regenerate(); } }, '📝 Level exam')),
+        state.exam ? h('div', { class: 'notice info small', style: { margin: '6px 0' } }, `📝 Exam mode: ${young ? 'the whole book' : 'Welcome up to the last unit you ticked'}, no word bank, no try-again round. The student page compares it with the results before.`) : null,
+        h('div', { class: 'tabs', style: { margin: '8px 0 10px' } }, Object.entries(PRESETS).map(([k, p]) => h('button', { class: 'tab' + (state.preset === k ? ' on' : ''), title: p.note, onclick: () => { state.preset = k; state.exam = false; state.counts = { ...p }; if (state.parts) syncCounts(false); paintLeft(); regenerate(); } }, p.label))),
         CTRS.map(([k, label, min, max]) => h('div', { class: 'counter' }, h('span', { style: { fontWeight: 700 } }, label),
           h('div', { class: 'ctl' }, h('button', { class: 'btn icon small', 'aria-label': 'less', onclick: () => { state.counts[k] = Math.max(min, (state.counts[k] || 0) - 1); state.preset = ''; paintLeft(); regenerate(); } }, '−'),
             h('b', null, state.counts[k] || 0),
@@ -237,7 +264,7 @@ export async function builderView(root, unitId, studentId) {
     for (const r of state.refs) if (r.includes('.c.')) { const s = resolve(r, pm); if (s) x[r.split('.')[2]] = s.item; }
     return {
       v: 1, id: preview ? 'preview' : (state.id ||= uid(8)), t: state.title.trim() || autoTitle(), s: student?.id, n: student?.name,
-      e: preview ? undefined : settings().endpoint || undefined, i: state.refs, x: Object.keys(x).length ? x : undefined, o: { bank: state.bank ? 1 : 0, retry: state.retry ? 1 : 0 },
+      e: preview ? undefined : settings().endpoint || undefined, i: state.refs, x: Object.keys(x).length ? x : undefined, o: { bank: state.bank ? 1 : 0, retry: state.retry ? 1 : 0 }, ex: state.exam ? 1 : undefined,
     };
   }
   const base = () => location.href.split('#')[0];
@@ -248,12 +275,12 @@ export async function builderView(root, unitId, studentId) {
     state.id = uid(8);
     const cfg = config(false);
     const url = await link(false);
-    store.set('builderPrefs', { course: course.id, units: [...state.units], preset: state.preset, counts: state.counts, bank: state.bank, retry: state.retry });
+    if (!state.exam) store.set('builderPrefs', { course: course.id, units: [...state.units], preset: state.preset, counts: state.counts, bank: state.bank, retry: state.retry });
     // a printable rules sheet for the grammar points in this homework
     const gp = {};
     for (const r of cfg.i) { const [u, part] = r.split('.'); if (/^g[\da-z]$/.test(part)) (gp[u] ||= new Set()).add(part); }
-    const rulesLinks = Object.entries(gp).map(([u, s]) => `${base()}#/rules/${encodeURIComponent(u)}/${[...s].join(',')}${student ? '/' + encodeURIComponent(student.name.split(' ')[0]) : ''}`);
-    const hw = { id: cfg.id, title: cfg.t, studentId: student?.id || '', studentName: student?.name || '', created: new Date().toISOString(), refs: cfg.i, units: [...state.units], link: url, rulesLinks };
+    const rulesLinks = state.exam ? [] : Object.entries(gp).map(([u, s]) => `${base()}#/rules/${encodeURIComponent(u)}/${[...s].join(',')}${student ? '/' + encodeURIComponent(student.name.split(' ')[0]) : ''}`);
+    const hw = { id: cfg.id, title: cfg.t, studentId: student?.id || '', studentName: student?.name || '', created: new Date().toISOString(), refs: cfg.i, units: [...state.units], link: url, rulesLinks, exam: state.exam || undefined };
     try { await saveHomework(hw); } catch (e) { toast('Saved here, but not to Google Sheets: ' + e.message, 'bad'); }
     shareBox(document.getElementById('share'), hw);
     document.getElementById('share').scrollIntoView({ behavior: 'smooth' });
@@ -265,10 +292,10 @@ export async function builderView(root, unitId, studentId) {
 
 export function shareBox(host, hw) {
   const first = (hw.studentName || '').split(' ')[0];
-  const msg = `${first ? `Hi ${first}! ` : ''}📚 Your English homework: ${hw.title}
+  const msg = `${first ? `Hi ${first}! ` : ''}${hw.exam ? '📝 Your English level exam' : '📚 Your English homework'}: ${hw.title}
 👉 ${hw.link}
 ${(hw.rulesLinks || []).length ? `\n📘 Grammar rules (read first, you can print them):\n${hw.rulesLinks.join('\n')}\n` : ''}
-When you finish, tap “Copy my result” and paste it here in our chat 😊`;
+${hw.exam ? 'Do it on your own, without help or the book, so we can see how much you have improved. Good luck! 🍀\n' : ''}When you finish, tap “Copy my result” and paste it here in our chat 😊`;
   const qr = h('div', { class: 'qr' });
   host.replaceChildren(h('div', { class: 'card stack', style: { borderColor: 'color-mix(in srgb, var(--good) 50%, transparent)' } },
     h('div', { class: 'row between' }, h('h3', { style: { margin: 0 } }, '✅ Ready to send'), hw.studentId ? h('a', { class: 'small', href: `#/t/s/${hw.studentId}` }, `Open ${first || 'student'}’s page`) : null),

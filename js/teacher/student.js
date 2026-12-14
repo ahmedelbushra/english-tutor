@@ -1,7 +1,7 @@
 // One student's page: progress orbit, skills, homework history, lesson notes.
 import { h, fmtDate, toast } from '../util.js';
 import { loadAll, loadCourses } from '../content.js';
-import { computeReport, reportCard, parentModal, printView } from './report.js';
+import { computeReport, reportCard, examCard, parentModal, printView } from './report.js';
 import { loadOutcomes, computeOutcomes, outcomesCard } from './outcomes.js';
 import { getStudent, saveStudent, newStudent, addNote, resultsFor, homeworksFor, mastery, SKILLS, AVATARS, hwStatus, statusBadge } from '../students.js';
 
@@ -71,6 +71,7 @@ export async function studentView(root, id, sub) {
 
       h('div', { class: 'stack' },
         reportCard(st, rep, () => parentModal(st, rep)),
+        examCard(st, rep),
         h('div', { class: 'card stack' }, h('h3', null, 'Lesson notes'),
           noteIn, h('div', { class: 'row' }, noteUnit, h('button', { class: 'btn primary small', onclick: () => { if (!noteIn.value.trim()) return; addNote(st.id, noteIn.value, noteUnit.value); toast('Note saved', 'good'); studentView(root, id); } }, 'Save note')),
           (st.notes || []).length ? h('div', { class: 'stack' }, st.notes.slice(0, 20).map((n) => h('div', { class: 'note' },

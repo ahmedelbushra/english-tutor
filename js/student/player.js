@@ -60,6 +60,8 @@ function welcome(root, cfg, steps) {
       h('h1', { class: 'display' }, known ? `Hi ${known.split(' ')[0]}! 👋` : 'Ready for your mission?'),
       unit.young ? h('p', { class: 'y-ar', dir: 'rtl', lang: 'ar' }, 'هيا نتعلم الإنجليزية! استمع إلى الكلمات واضغط على الصور. 🎧') : null,
       h('p', { class: 'lead' }, cfg.t || 'Homework'),
+      cfg.ex ? h('div', { class: 'notice info' }, '📝 This is a level exam. Do it on your own, without help or the book. Just do your best!',
+        unit.young ? h('div', { class: 'y-ar', dir: 'rtl', lang: 'ar', style: { marginTop: '4px' } }, 'هذا اختبار مستوى. حلّه بنفسك بدون مساعدة. أنت تستطيع! 🌟') : null) : null,
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('span', { class: 'badge brand' }, `🧭 ${steps.length} tasks`), h('span', { class: 'badge' }, `⏱ about ${mins} min`),
         null),
@@ -67,7 +69,7 @@ function welcome(root, cfg, steps) {
       done.length ? h('div', { class: 'notice info' }, `✅ You finished this before (${Math.round(done[done.length - 1].percent)}%). You can do it again.`) : null),
     known ? null : h('label', { class: 'field' }, h('span', null, 'Your name'), name),
     h('button', { class: 'btn primary big', style: { width: '100%' }, onclick: start }, '🚀 Start'),
-    h('p', { class: 'muted small center', style: { margin: 0 } }, 'Take your time. You can try again when you make a mistake.'),
+    h('p', { class: 'muted small center', style: { margin: 0 } }, cfg.ex ? 'Take your time and read each question carefully.' : 'Take your time. You can try again when you make a mistake.'),
     cfg.practice ? null : h('p', { class: 'small center', style: { margin: 0 } }, '📨 At the end, you’ll send your result to your teacher in the chat.'))));
   if (!known) name.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
 }
@@ -184,7 +186,7 @@ function run(root, cfg, steps, who) {
     }
     const writing = steps.filter((s) => results.get(s.ref)?.writing).map((s) => ({ r: s.ref, prompt: s.item.prompt, text: results.get(s.ref).writing }));
     const submissionId = uid(10);
-    const payload = { submissionId, homeworkId: cfg.id, homeworkTitle: cfg.t, studentId: who.id || '', student: who.name, percent, retryPercent, correct: Math.round(firstSum * 10) / 10, total: scored.length, timeSec, details, writing, refs: cfg.i, submittedAt: new Date().toISOString() };
+    const payload = { submissionId, homeworkId: cfg.id, homeworkTitle: cfg.t, studentId: who.id || '', student: who.name, percent, retryPercent, correct: Math.round(firstSum * 10) / 10, total: scored.length, timeSec, details, writing, refs: cfg.i, exam: cfg.ex ? 1 : undefined, submittedAt: new Date().toISOString() };
 
     const msg = percent >= 90 ? ['Mission complete!', '🏆'] : percent >= 75 ? ['Great job!', '🌟'] : percent >= 50 ? ['Good effort!', '👍'] : ['Keep practising!', '💪'];
     const missed = steps.filter((s) => { const r = results.get(s.ref); return r && r.first != null && r.first < 1; });

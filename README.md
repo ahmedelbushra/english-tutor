@@ -12,7 +12,7 @@ A private studio for one-on-one English lessons (built for Preply tutoring). Boo
 - **Grade 1 (young learners):** picture-and-sound activities (listen and tap, first letter, big/small letters,
   letter tracing, counting, Talk Time phrases) with English + Arabic instructions.
 - **Ability report:** level, skills, strong and weak topics, trend and work habits for every student, plus a
-  parent report in English or Arabic and a placement check.
+  parent report in English or Arabic, a placement check and level exams that show progress.
 - **A real recorded voice:** every word and sentence is pre-recorded with a natural neural voice (Kokoro, US male),
   so it sounds the same on every device. It also installs as an app and works offline.
 
