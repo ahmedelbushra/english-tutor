@@ -67,5 +67,6 @@ function studentCard(st, units) {
     h('div', { class: 'meta' }, last ? `Last homework: ${last.homeworkTitle} · ${Math.round(last.percent)}% · ${fmtDate(last.submittedAt)}` : hws.length ? `${hws.length} homework sent, no results yet` : 'No homework yet'),
     h('div', { class: 'row' },
       h('a', { class: 'btn small primary', href: `#/t/s/${st.id}` }, 'Open'),
-      h('a', { class: 'btn small', href: `#/t/build//${st.id}` }, '＋ Homework')));
+      h('a', { class: 'btn small', href: `#/t/build//${st.id}` }, '＋ Homework'),
+      h('a', { class: 'btn small', href: `#/t/build/exam/${st.id}` }, '📝 Exam')));
 }

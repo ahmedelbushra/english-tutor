@@ -3,7 +3,7 @@ import { h, store, uid, toast } from '../util.js';
 import { loadAll, loadCourses, resolve, describe, kindLabel, isScored } from '../content.js';
 import { generate, alternative, unitParts, PRESETS as PRESETS_STD, PRESETS_YOUNG, YOUNG_COUNTERS } from '../generator.js';
 import { saveHomework, settings } from '../api.js';
-import { getStudents, getStudent, resultsFor, mastery, encodeResult } from '../students.js';
+import { getStudents, getStudent, resultsFor, homeworksFor, mastery, encodeResult } from '../students.js';
 
 const COUNTERS = [
   ['vocab', '🔤 Vocabulary games', 0, 12], ['grammar', '🧩 Grammar questions', 0, 30], ['wordWork', '🔧 Word work', 0, 6],
@@ -61,7 +61,7 @@ export async function builderView(root, unitId, studentId) {
     else {
       const ticked = all.filter((u) => state.units.has(u.id));
       // from the student page: up to the furthest unit the student has worked on; from the builder: up to the ticked unit
-      const reached = examMode && student ? Math.max(0, ...Object.keys(mastery(resultsFor(student.id)).unit).map((k) => byId[k]?.unit ?? 0).filter((n) => n < 9)) : null;
+      const reached = examMode && student ? Math.max(0, ...[...Object.keys(mastery(resultsFor(student.id)).unit), ...homeworksFor(student.id).flatMap((x) => x.units || [])].map((k) => byId[k]?.unit ?? 0).filter((n) => n < 9)) : null;
       const upTo = reached != null && !examPicked ? Math.max(1, reached) : ticked.length === 1 ? Math.max(1, Math.min(8, ticked[0].unit)) : 0;
       units = upTo ? all.filter((u) => u.unit <= upTo) : ticked;
     }
