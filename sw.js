@@ -1,7 +1,7 @@
 // Service worker: fast repeat visits and offline use.
-// - App files (html/js/css/json): stale-while-revalidate → instant load, updated copy fetched in the background.
+// - App files (html/js/css/json): network first (always the newest version, skipping the browser's HTTP cache), cached copy when offline.
 // - Audio clips, icons and fonts: cache-first (they never change for the same file name).
-const VERSION = 'v12';
+const VERSION = 'v13';
 const SHELL = `shell-${VERSION}`, MEDIA = 'media-v1';
 const CORE = ['./', './index.html', './css/app.css', './js/app.js', './js/util.js', './js/content.js', './js/tts.js', './js/exercises.js', './js/young.js',
   './js/generator.js', './js/students.js', './js/api.js', './js/config.js', './js/student/player.js', './content/courses.json', './audio/index.json', './manifest.webmanifest'];
@@ -29,8 +29,15 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== location.origin && !url.hostname.includes('fonts.googleapis.com') && !url.hostname.includes('cdnjs.cloudflare.com')) return;
   e.respondWith(caches.open(SHELL).then(async (c) => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
-    return hit || net;
+    const same = url.origin === location.origin;
+    try {
+      const res = await fetch(same ? new Request(req, { cache: 'no-cache' }) : req);
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    } catch {
+      const hit = await c.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      throw new Error('offline');
+    }
   }));
 });
